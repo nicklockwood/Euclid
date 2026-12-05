@@ -144,47 +144,75 @@ extension Mesh: Transformable {
     }
 
     public func scaled(by scale: Vector) -> Mesh {
-        if scale.isUniform {
-            // optimization - avoids scaling normals
-            return scaled(by: scale.x)
-        }
-        return Mesh(
-            unchecked: polygons.scaled(by: scale),
-            bounds: boundsIfSet?.scaled(by: scale),
-            bsp: nil, // TODO: Make BSP transformable
-            isConvex: isKnownConvex,
-            isWatertight: watertightIfSet,
-            isPlanar: planarIfSet,
-            submeshes: submeshesIfEmpty
-        )
+        scale.isUniform ? scaled(by: scale.x) : applying(scale: scale)
     }
 
     public func scaled(by factor: Double) -> Mesh {
-        factor.isApproximatelyEqual(to: 1, absoluteTolerance: epsilon) ? self : Mesh(
-            unchecked: polygons.scaled(by: factor),
-            bounds: boundsIfSet?.scaled(by: factor),
-            bsp: nil, // TODO: Make BSP transformable
-            isConvex: isKnownConvex,
-            isWatertight: watertightIfSet,
-            isPlanar: planarIfSet,
-            submeshes: submeshesIfEmpty
-        )
+        factor.isApproximatelyEqual(to: 1) ? self : applying(scale: .init(size: factor))
     }
 
     /// Returns a transformed copy of the mesh.
     /// - Parameter transform: A transform to apply to the mesh.
     public func transformed(by transform: Transform) -> Mesh {
-        transform.isIdentity ? self : Mesh(
-            unchecked: polygons.transformed(by: transform),
-            bounds: boundsIfSet.flatMap {
-                transform.rotation.isIdentity ? $0.transformed(by: transform) : nil
-            },
-            bsp: nil, // TODO: Make BSP transformable
-            isConvex: isKnownConvex,
-            isWatertight: watertightIfSet,
-            isPlanar: planarIfSet,
-            submeshes: submeshesIfEmpty
+        transform.isIdentity ? self : applying(
+            scale: transform.scale,
+            rotation: transform.rotation,
+            translation: transform.translation
         )
+    }
+}
+
+private extension Mesh {
+    func applying(scale: Vector, rotation: Rotation = .identity, translation: Vector = .zero) -> Mesh {
+        let (scaled, repaired) = polygons.scaledPreservingPlanarity(by: scale)
+        let polygons = scaled.rotated(by: rotation).translated(by: translation)
+        let bounds = rotation.isIdentity && !repaired ?
+            boundsIfSet?.scaled(by: scale).translated(by: translation) : nil
+        return Mesh(
+            unchecked: polygons,
+            bounds: bounds,
+            bsp: nil, // TODO: Make BSP transformable
+            isConvex: !repaired && isKnownConvex,
+            isWatertight: repaired ? nil : watertightIfSet,
+            isPlanar: repaired ? nil : planarIfSet,
+            submeshes: repaired ? nil : submeshesIfEmpty
+        )
+    }
+}
+
+private extension [Polygon] {
+    func scaledPreservingPlanarity(by scale: Vector) -> (polygons: [Polygon], repaired: Bool) {
+        let isUniform = scale.isUniform
+        let scale = (isUniform ? Vector(size: scale.x) : scale).clampedToScaleLimit()
+        if isUniform, scale.x.isApproximatelyEqual(to: 1) {
+            return (self, false)
+        }
+        let flip = isFlippedScale(scale)
+        let inverse = Vector(1 / scale.x, 1 / scale.y, 1 / scale.z)
+        var result = [Polygon]()
+        result.reserveCapacity(count)
+        var repaired = false
+        for polygon in self {
+            let scaled = isUniform ? polygon.vertices.scaled(by: scale.x) : polygon.vertices.scaled(by: scale)
+            let vertices = flip ? scaled.reversed() : scaled
+            let normal = isUniform ? (flip ? -polygon.plane.normal : polygon.plane.normal) :
+                polygon.plane.normal.scaled(by: inverse).normalized()
+            let plane = Plane(unchecked: normal, pointOnPlane: vertices.centroid)
+            // Scaling can amplify small deviations from the original face plane.
+            if !vertices.allSatisfy(plane.intersects) {
+                repaired = true
+                result += .init(vertices, material: polygon.material)
+                continue
+            }
+            result.append(Polygon(
+                unchecked: vertices,
+                plane: plane,
+                isConvex: polygon.isConvex,
+                sanitizeNormals: false,
+                material: polygon.material
+            ))
+        }
+        return (result, repaired)
     }
 }
 

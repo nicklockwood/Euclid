@@ -272,7 +272,8 @@ private extension BSP {
                     return
                 }
                 let plane = nodes[node].plane
-                switch polygon.compare(with: plane) {
+                // A splitter must consume its own polygon even if rounding moved its vertices off-plane.
+                switch polygon.plane == plane ? .coplanar : polygon.compare(with: plane) {
                 case .coplanar:
                     if plane.normal.dot(polygon.plane.normal) > 0 {
                         nodes[node].polygons.append(polygon)

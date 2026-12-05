@@ -222,6 +222,23 @@ final class TransformTests: XCTestCase {
         XCTAssertNotNil(mesh.transformed(by: transform).boundsIfSet)
     }
 
+    func testScalingTriangulatesFacesThatBecomeNonPlanar() {
+        let cube = Mesh.cube(material: "test")
+        let mesh = Mesh(cube.polygons.mapVertices { vertex in
+            vertex.position == [0.5, 0.5, 0.5] ? vertex.withPosition(vertex.position + .unitZ * epsilon) : vertex
+        })
+        XCTAssertEqual(mesh.polygons.count, 6)
+        let transform = Transform(scale: [2, -3, 100], translation: [2, 3, 4])
+        let scaledMeshes = [mesh.scaled(by: 100), mesh.scaled(by: transform.scale), mesh.transformed(by: transform)]
+        for scaled in scaledMeshes {
+            XCTAssertEqual(scaled.polygons.count, 7)
+            XCTAssertTrue(scaled.polygons.areWatertight)
+            XCTAssertTrue(scaled.polygons.areConsistentlyWound)
+            XCTAssertTrue(scaled.polygons.allSatisfy { $0.compare(with: $0.plane) == .coplanar })
+            XCTAssertEqual(scaled.materials, ["test"])
+        }
+    }
+
     // MARK: Bounds transforms
 
     func testBoundsInvertedScale() {
