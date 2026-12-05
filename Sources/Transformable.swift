@@ -255,7 +255,7 @@ extension Polygon: Transformable {
     }
 
     public func scaled(by factor: Double) -> Polygon {
-        if factor.isApproximatelyEqual(to: 1, absoluteTolerance: epsilon) {
+        if factor.isApproximatelyEqual(to: 1) {
             return self
         }
         let factor = factor.clampedToScaleLimit()
@@ -414,7 +414,7 @@ extension Path: Transformable {
 
     public func scaled(by factor: Double) -> Path {
         let factor = factor.clampedToScaleLimit()
-        guard !factor.isApproximatelyEqual(to: 1, absoluteTolerance: epsilon) else {
+        guard !factor.isApproximatelyEqual(to: 1) else {
             return self
         }
         let plane = plane?.scaled(by: factor)
@@ -442,7 +442,7 @@ extension Plane: Transformable {
     }
 
     public func scaled(by factor: Double) -> Plane {
-        factor.isApproximatelyEqual(to: 1, absoluteTolerance: epsilon) ? self : Plane(
+        factor.isApproximatelyEqual(to: 1) ? self : Plane(
             unchecked: normal,
             w: w * factor.clampedToScaleLimit()
         )
@@ -489,7 +489,7 @@ extension Array: Transformable where Element: Transformable {
     }
 
     public func scaled(by factor: Double) -> [Element] {
-        factor.isApproximatelyEqual(to: 1, absoluteTolerance: epsilon) ? self : map { $0.scaled(by: factor) }
+        factor.isApproximatelyEqual(to: 1) ? self : map { $0.scaled(by: factor) }
     }
 
     public func transformed(by transform: Transform) -> [Element] {

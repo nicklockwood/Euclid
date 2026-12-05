@@ -55,7 +55,7 @@ final class MeshShapeTests: XCTestCase {
         XCTAssertEqual(mesh.polygons.count, 20)
         XCTAssertEqual(Set(mesh.polygons.flatMap(\.vertices).map(\.position)).count, 12)
         XCTAssertTrue(mesh.polygons.flatMap(\.vertices).allSatisfy {
-            $0.position.length.isApproximatelyEqual(to: radius, absoluteTolerance: epsilon)
+            $0.position.length.isApproximatelyEqual(to: radius)
         })
         XCTAssertEqual(mesh.materials, [material])
         XCTAssertTrue(mesh.isWatertight)
@@ -75,8 +75,8 @@ final class MeshShapeTests: XCTestCase {
 
         XCTAssertEqual(mesh.bounds, Bounds(min: .init(size: -radius), max: .init(size: radius)))
         XCTAssertTrue(mesh.polygons.flatMap(\.vertices).allSatisfy {
-            $0.position.length.isApproximatelyEqual(to: radius, absoluteTolerance: epsilon) &&
-                $0.normal.isApproximatelyEqual(to: $0.position.normalized(), absoluteTolerance: epsilon)
+            $0.position.length.isApproximatelyEqual(to: radius) &&
+                $0.normal.isApproximatelyEqual(to: $0.position.normalized())
         })
         XCTAssertTrue(mesh.isWatertight)
         XCTAssertTrue(mesh.isKnownConvex)

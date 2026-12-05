@@ -1073,7 +1073,7 @@ extension Path {
                 points.append(point)
                 return
             }
-            if !point.position.isApproximatelyEqual(to: previous.position, absoluteTolerance: epsilon) {
+            if !point.position.isApproximatelyEqual(to: previous.position) {
                 points.append(point)
             }
         }
@@ -1254,10 +1254,7 @@ extension Path {
 
         func pointAndFrame(at distance: Double) -> (point: PathPoint, frame: Rotation, direction: Vector) {
             let distance = min(max(distance, 0), axisLength)
-            for index in sectionPoints.indices where distance.isApproximatelyEqual(
-                to: sectionDistances[index],
-                absoluteTolerance: epsilon
-            ) {
+            for index in sectionPoints.indices where distance.isApproximatelyEqual(to: sectionDistances[index]) {
                 return (sectionPoints[index], frames[index], sectionDirections[index])
             }
             for index in sectionPoints.indices.dropLast() {

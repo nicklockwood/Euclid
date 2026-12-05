@@ -494,7 +494,7 @@ final class PathShapeTests: XCTestCase {
             ]
             for (center, angle, direction) in samples {
                 let contour = try XCTUnwrap(contours.first {
-                    $0.bounds.center.isApproximatelyEqual(to: center, absoluteTolerance: epsilon)
+                    $0.bounds.center.isApproximatelyEqual(to: center)
                 })
                 XCTAssertEqual(contour.faceNormal, [sin(angle), cos(angle), 0], accuracy: epsilon)
                 for point in contour.points {
@@ -528,7 +528,7 @@ final class PathShapeTests: XCTestCase {
         ])
         let contours = Path.circle(radius: 0.1).extrusionContours(along: axis)
         let contour = try XCTUnwrap(contours.first {
-            $0.bounds.center.isApproximatelyEqual(to: [0.5, 0, 0], absoluteTolerance: epsilon)
+            $0.bounds.center.isApproximatelyEqual(to: [0.5, 0, 0])
         })
         XCTAssertEqual(contour.faceNormal, [cos(.pi / 8), -sin(.pi / 8), 0], accuracy: epsilon)
         for point in contour.points {
