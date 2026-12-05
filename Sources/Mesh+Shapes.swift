@@ -2325,9 +2325,14 @@ private extension Mesh {
             isLocked: { lockedCapPolygons.contains($0) },
             isCancelled: isCancelled
         )
-        if isClosed, !preserveInnerShellWinding,
-           case let submeshIndices = polygons.groupedSubmeshIndices,
-           submeshIndices.count > 1
+        if !isClosed, canBuildMappedSides, let first, first.isClosed, first.windingRule != .default {
+            // Caps join the walls around holes to their outer walls. Repair open edges before
+            // using each separate solid's signed volume to orient it.
+            polygons = Mesh(polygons).makeWatertight(isCancelled: isCancelled)
+                .withConsistentWinding(isCancelled: isCancelled).polygons
+        } else if isClosed, !preserveInnerShellWinding,
+                  case let submeshIndices = polygons.groupedSubmeshIndices,
+                  submeshIndices.count > 1
         {
             for indices in submeshIndices {
                 let submesh = indices.map { polygons[$0] }
