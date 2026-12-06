@@ -1,5 +1,11 @@
 # Change Log
 
+## [0.10.9](https://github.com/nicklockwood/Euclid/releases/tag/0.10.9) (2026-12-06)
+
+- Preserved mesh face planarity during scaling by triangulating faces that become nonplanar
+- Fixed BSP partitioning when rounding moves vertices off their face plane
+- Fixed inconsistent winding when extruding SVG paths with disconnected shapes
+
 ## [0.10.8](https://github.com/nicklockwood/Euclid/releases/tag/0.10.8) (2026-11-25)
 
 - Added `miterLimit` option to `Path.inset()` for chamfered insets/outsets
