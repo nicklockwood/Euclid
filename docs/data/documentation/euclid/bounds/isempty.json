@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "A Boolean value that indicates whether the bounds is empty (has zero volume).",
+      "text" : "Whether the bounds has an inverted axis or collapses to a single point.",
       "type" : "text"
     }
   ],
@@ -277,7 +277,7 @@
 "doc://com.charcoaldesign.Euclid/documentation/Euclid/Bounds/isEmpty": {
   "abstract" : [
     {
-      "text" : "A Boolean value that indicates whether the bounds is empty (has zero volume).",
+      "text" : "Whether the bounds has an inverted axis or collapses to a single point.",
       "type" : "text"
     }
   ],

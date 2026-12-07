@@ -1115,6 +1115,11 @@
                 "type" : "groupMarker"
               },
               {
+                "path" : "\/documentation\/euclid\/mesh\/convexhull(of:iscancelled:)-6kcke",
+                "title" : "static func convexHull(of: some Collection<(path: Path, material: Material?)>, isCancelled: CancellationHandler) -> Mesh",
+                "type" : "method"
+              },
+              {
                 "path" : "\/documentation\/euclid\/mesh\/icosphere(radius:subdivisions:faces:wrapmode:material:iscancelled:)",
                 "title" : "static func icosphere(radius: Double, subdivisions: Int, faces: Faces, wrapMode: WrapMode, material: Material?, isCancelled: CancellationHandler) -> Mesh",
                 "type" : "method"

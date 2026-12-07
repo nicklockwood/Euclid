@@ -1610,7 +1610,7 @@
 "doc://com.charcoaldesign.Euclid/documentation/Euclid/Bounds/isEmpty": {
   "abstract" : [
     {
-      "text" : "A Boolean value that indicates whether the bounds is empty (has zero volume).",
+      "text" : "Whether the bounds has an inverted axis or collapses to a single point.",
       "type" : "text"
     }
   ],
@@ -2128,6 +2128,14 @@
   "abstract" : [
     {
       "text" : "Creates a new bounds that contains both the specified bounds and this one.",
+      "type" : "text"
+    },
+    {
+      "text" : " ",
+      "type" : "text"
+    },
+    {
+      "text" : "Inverted bounds are ignored. Point bounds contribute their position.",
       "type" : "text"
     }
   ],

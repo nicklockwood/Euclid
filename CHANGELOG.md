@@ -1,5 +1,12 @@
 # Change Log
 
+## [0.10.10](https://github.com/nicklockwood/Euclid/releases/tag/0.10.10) (2026-12-07)
+
+- Added a `Mesh.convexHull()` overload for paths with individual materials
+- Improved shading on hulls of a planar profile and off-plane points, preserving sharp caps and ridges
+- Closed joined paths whose endpoints match within the joining tolerance
+- Fixed bounds unions to include single-point bounds and ignore inverted bounds
+
 ## [0.10.9](https://github.com/nicklockwood/Euclid/releases/tag/0.10.9) (2026-12-06)
 
 - Preserved mesh face planarity during scaling by triangulating faces that become nonplanar
