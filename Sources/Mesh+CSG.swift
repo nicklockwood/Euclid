@@ -544,19 +544,29 @@ public extension Mesh {
             operand.path.edgeVertices.lazy.map { (vertex: $0, material: operand.material) }
         }
         let hull = convexHull(of: vertices, isCancelled)
-        guard !hull.isEmpty, paths.count == 2,
-              let point = paths.first(where: { $0.path.points.count == 1 }),
-              let apex = point.path.points.first?.position,
+        guard !hull.isEmpty, paths.count > 1,
               let profile = paths.first(where: {
                   $0.path.isClosed && $0.path.points.count > 3 && $0.path.subpaths.count == 1
               }),
-              let plane = profile.path.plane, !plane.intersects(apex)
+              let plane = profile.path.plane
         else {
             return hull
         }
-        return hull.withPointHullShading(
-            profile: profile.path, apex: apex,
-            capMaterial: profile.material, sideMaterial: point.material, isCancelled: isCancelled
+        let points = paths.filter { $0.path.points.count == 1 }
+        guard points.count == paths.count - 1 else {
+            return hull
+        }
+        let pointsBySide = Dictionary(grouping: points) { $0.path.points[0].compare(with: plane) }
+        guard pointsBySide[.coplanar] == nil else {
+            return hull
+        }
+        let sideMaterials: [PlaneComparison: Material?] = pointsBySide.compactMapValues { points in
+            let material = points[0].material
+            return points.dropFirst().allSatisfy { $0.material == material } ? .some(material) : nil
+        }
+        return hull.withProfileHullShading(
+            profile: profile.path, plane: plane,
+            capMaterial: profile.material, sideMaterials: sideMaterials, isCancelled: isCancelled
         )
     }
 
@@ -1531,37 +1541,47 @@ private extension Mesh {
         return convexHull(of: verticesByPosition, material: fallbackMaterial, isCancelled)
     }
 
-    func withPointHullShading(
+    func withProfileHullShading(
         profile: Path,
-        apex: Vector,
+        plane: Plane,
         capMaterial: Material?,
-        sideMaterial: Material?,
+        sideMaterials: [PlaneComparison: Material?],
         isCancelled: CancellationHandler
     ) -> Mesh {
         let curvedPositions = Set(profile.points.lazy.filter(\.isCurved).map(\.position))
-        var sideNormals = [Vector: Vector]()
+        var normalsBySide = [PlaneComparison: [Vector: [Vector]]]()
         for (index, face) in polygons.enumerated() {
             if index.isMultiple(of: cancellationCheckInterval), isCancelled() {
                 return .empty
             }
-            if face.vertices.contains(where: { $0.position == apex }) {
-                for vertex in face.vertices where curvedPositions.contains(vertex.position) {
-                    sideNormals[vertex.position, default: .zero] += face.plane.normal
+            let side = face.compare(with: plane)
+            // Faces crossing the profile do not have a ridge to shade separately.
+            guard side != .spanning else { return self }
+            guard side != .coplanar else { continue }
+            let normal = face.plane.normal
+            for vertex in face.vertices where curvedPositions.contains(vertex.position) {
+                // A coplanar surface contributes once regardless of its triangulation.
+                let normals = normalsBySide[side]?[vertex.position] ?? []
+                if !normals.contains(where: { $0.isApproximatelyEqual(to: normal) }) {
+                    normalsBySide[side, default: [:]][vertex.position, default: []].append(normal)
                 }
             }
         }
+        let sideNormals = normalsBySide.mapValues { $0.mapValues { $0.reduce(.zero, +) } }
         let hull = mapPolygons { face in
-            guard face.vertices.contains(where: { $0.position == apex }) else {
+            let side = face.compare(with: plane)
+            guard side != .coplanar else {
                 return face.flatteningNormals().withMaterial(capMaterial)
             }
+            let normals = sideNormals[side] ?? [:]
             return Polygon(
                 unchecked: face.vertices.map {
-                    $0.withNormal(sideNormals[$0.position] ?? face.plane.normal)
+                    $0.withNormal(normals[$0.position] ?? face.plane.normal)
                 },
                 plane: face.plane,
                 isConvex: face.isConvex,
                 sanitizeNormals: false,
-                material: sideMaterial,
+                material: sideMaterials[side] ?? face.material,
                 id: face.id
             )
         }

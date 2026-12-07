@@ -762,6 +762,62 @@ final class MeshCSGTests: XCTestCase {
         }
     }
 
+    func testConvexHullOfCircleAndTwoPointsSmoothsRimAndKeepsRidgeSharp() {
+        let profile = Path.circle(segments: 16)
+        let ridge = [Vector(-0.5, 0, 1), Vector(0.5, 0, 1)]
+        let mesh = Mesh.convexHull(of: [profile] + ridge.map { Path([.point($0)]) })
+        XCTAssertTrue(mesh.isWatertight)
+        XCTAssertEqual(mesh.bounds.size, [1, 1, 1])
+        let caps = mesh.polygons.filter { $0.plane.normal == -.unitZ }
+        XCTAssertFalse(caps.isEmpty)
+        XCTAssertTrue(caps.flatMap(\.vertices).allSatisfy { $0.normal == -.unitZ })
+
+        let sides = mesh.polygons.filter { face in face.vertices.contains { $0.position.z > 0 } }
+        let rim = Dictionary(grouping: sides.flatMap(\.vertices).filter { $0.position.z == 0 }, by: \.position)
+        XCTAssertEqual(rim.count, 16)
+        for (position, vertices) in rim {
+            let normal = vertices[0].normal
+            if abs(position.x) < 0.5 - epsilon {
+                XCTAssertGreaterThan(normal.z, 0)
+            } else {
+                XCTAssertEqual(normal.z, 0, accuracy: epsilon)
+            }
+            XCTAssertTrue(vertices.allSatisfy { $0.normal.isApproximatelyEqual(to: normal) })
+        }
+        let ridgeFaces = sides.filter { face in
+            ridge.allSatisfy { point in face.vertices.contains { $0.position == point } }
+        }
+        XCTAssertEqual(ridgeFaces.count, 2)
+        for face in ridgeFaces {
+            for vertex in face.vertices where ridge.contains(vertex.position) {
+                XCTAssertTrue(vertex.normal.isApproximatelyEqual(to: face.plane.normal))
+            }
+        }
+    }
+
+    func testConvexHullOfCircleWithPointsOnBothSidesKeepsSharpRim() {
+        let paths: [(path: Path, material: Mesh.Material?)] = [
+            (.circle(segments: 16), "profile"),
+            (Path([.point(.unitZ)]), "upper"),
+            (Path([.point(-Vector.unitZ)]), "lower"),
+        ]
+        let mesh = Mesh.convexHull(of: paths)
+        XCTAssertTrue(mesh.isWatertight)
+        XCTAssertEqual(mesh.bounds.size, [1, 1, 2])
+        XCTAssertEqual(mesh.polygons.count, 32)
+
+        for (height, material) in [(1.0, "upper"), (-1.0, "lower")] {
+            let faces = mesh.polygons.filter { face in face.vertices.contains { $0.position.z == height } }
+            XCTAssertEqual(faces.count, 16)
+            XCTAssertTrue(faces.allSatisfy { $0.material == AnyHashable(material) })
+            for vertex in faces.flatMap(\.vertices) where vertex.position.z == 0 {
+                let radial = vertex.position.normalized()
+                let normal = Vector(radial.x, radial.y, height * 0.5).normalized()
+                XCTAssertTrue(vertex.normal.isApproximatelyEqual(to: normal))
+            }
+        }
+    }
+
     func testConvexHullOfSquareAndPointKeepsSharpCorners() {
         let mesh = Mesh.convexHull(of: [Path([.point(.unitZ)]), .square()])
         XCTAssertTrue(mesh.isWatertight)
