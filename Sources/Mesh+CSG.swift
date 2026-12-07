@@ -528,7 +528,36 @@ public extension Mesh {
         material: Material? = nil,
         isCancelled: CancellationHandler = { false }
     ) -> Mesh {
-        convexHull(of: paths.flatMap(\.edgeVertices), material: material, isCancelled: isCancelled)
+        convexHull(of: paths.map { (path: $0, material: material) }, isCancelled: isCancelled)
+    }
+
+    /// Computes the convex hull of paths with individual materials.
+    /// - Parameters:
+    ///   - paths: A collection of paths paired with their optional materials.
+    ///   - isCancelled: Callback used to cancel the operation.
+    /// - Returns: A new mesh representing the convex hull around the inputs.
+    static func convexHull(
+        of paths: some Collection<(path: Path, material: Material?)>,
+        isCancelled: CancellationHandler = { false }
+    ) -> Mesh {
+        let vertices = paths.lazy.flatMap { operand in
+            operand.path.edgeVertices.lazy.map { (vertex: $0, material: operand.material) }
+        }
+        let hull = convexHull(of: vertices, isCancelled)
+        guard !hull.isEmpty, paths.count == 2,
+              let point = paths.first(where: { $0.path.points.count == 1 }),
+              let apex = point.path.points.first?.position,
+              let profile = paths.first(where: {
+                  $0.path.isClosed && $0.path.points.count > 3 && $0.path.subpaths.count == 1
+              }),
+              let plane = profile.path.plane, !plane.intersects(apex)
+        else {
+            return hull
+        }
+        return hull.withPointHullShading(
+            profile: profile.path, apex: apex,
+            capMaterial: profile.material, sideMaterial: point.material, isCancelled: isCancelled
+        )
     }
 
     /// Computes the convex hull of a set of path points.
@@ -555,16 +584,7 @@ public extension Mesh {
         material: Material? = nil,
         isCancelled: CancellationHandler = { false }
     ) -> Mesh {
-        var verticesByPosition = [Vector: [HullVertexMatch]]()
-        for v in vertices {
-            verticesByPosition[v.position, default: []].append(HullVertexMatch(
-                faceNormal: v.normal,
-                material: material,
-                vertex: v,
-                weight: 1
-            ))
-        }
-        return convexHull(of: verticesByPosition, material: material, isCancelled)
+        convexHull(of: vertices.lazy.map { (vertex: $0, material: material) }, fallbackMaterial: material, isCancelled)
     }
 
     /// Computes the convex hull of a set of points.
@@ -1490,6 +1510,62 @@ private extension [Polygon] {
         }
         assert(groupedByPlane { false }.allSatisfy(\.polygons.coplanarPolygonsAreConvex))
         return true
+    }
+}
+
+private extension Mesh {
+    static func convexHull(
+        of vertices: some Sequence<(vertex: Vertex, material: Material?)>,
+        fallbackMaterial: Material? = nil,
+        _ isCancelled: CancellationHandler
+    ) -> Mesh {
+        var verticesByPosition = [Vector: [HullVertexMatch]]()
+        for (vertex, material) in vertices {
+            verticesByPosition[vertex.position, default: []].append(HullVertexMatch(
+                faceNormal: vertex.normal,
+                material: material,
+                vertex: vertex,
+                weight: 1
+            ))
+        }
+        return convexHull(of: verticesByPosition, material: fallbackMaterial, isCancelled)
+    }
+
+    func withPointHullShading(
+        profile: Path,
+        apex: Vector,
+        capMaterial: Material?,
+        sideMaterial: Material?,
+        isCancelled: CancellationHandler
+    ) -> Mesh {
+        let curvedPositions = Set(profile.points.lazy.filter(\.isCurved).map(\.position))
+        var sideNormals = [Vector: Vector]()
+        for (index, face) in polygons.enumerated() {
+            if index.isMultiple(of: cancellationCheckInterval), isCancelled() {
+                return .empty
+            }
+            if face.vertices.contains(where: { $0.position == apex }) {
+                for vertex in face.vertices where curvedPositions.contains(vertex.position) {
+                    sideNormals[vertex.position, default: .zero] += face.plane.normal
+                }
+            }
+        }
+        let hull = mapPolygons { face in
+            guard face.vertices.contains(where: { $0.position == apex }) else {
+                return face.flatteningNormals().withMaterial(capMaterial)
+            }
+            return Polygon(
+                unchecked: face.vertices.map {
+                    $0.withNormal(sideNormals[$0.position] ?? face.plane.normal)
+                },
+                plane: face.plane,
+                isConvex: face.isConvex,
+                sanitizeNormals: false,
+                material: sideMaterial,
+                id: face.id
+            )
+        }
+        return isCancelled() ? .empty : hull
     }
 }
 

@@ -739,6 +739,56 @@ final class MeshCSGTests: XCTestCase {
         XCTAssert(mesh.polygons.areWatertight)
     }
 
+    func testConvexHullOfCircleAndPointSmoothsSides() {
+        let profile = Path.circle(segments: 16, color: .red)
+        let apex = Path([.point(.unitZ, color: .blue)])
+        let mesh = Mesh.convexHull(of: [profile, apex])
+        XCTAssertTrue(mesh.isWatertight)
+        XCTAssertEqual(mesh.bounds.size, [1, 1, 1])
+        let caps = mesh.polygons.filter { $0.plane.normal == -.unitZ }
+        XCTAssertFalse(caps.isEmpty)
+        XCTAssertTrue(caps.flatMap(\.vertices).allSatisfy { $0.normal == -.unitZ })
+        let sides = mesh.polygons.filter { $0.plane.normal.z > 0 }
+        XCTAssertEqual(sides.count, 16)
+        for vertex in sides.flatMap(\.vertices) {
+            if vertex.position == .unitZ {
+                XCTAssertEqual(vertex.color, .blue)
+            } else {
+                XCTAssertEqual(vertex.color, .red)
+                let radial = vertex.position.normalized()
+                let normal = Vector(radial.x, radial.y, 0.5).normalized()
+                XCTAssertTrue(vertex.normal.isApproximatelyEqual(to: normal))
+            }
+        }
+    }
+
+    func testConvexHullOfSquareAndPointKeepsSharpCorners() {
+        let mesh = Mesh.convexHull(of: [Path([.point(.unitZ)]), .square()])
+        XCTAssertTrue(mesh.isWatertight)
+        XCTAssertTrue(mesh.polygons.allSatisfy { face in
+            face.vertices.allSatisfy { $0.normal.isApproximatelyEqual(to: face.plane.normal) }
+        })
+    }
+
+    func testConvexHullOfProfileAndPointUsesOperandMaterials() {
+        let paths: [(path: Path, material: Mesh.Material?)] = [
+            (Path([.point(.unitZ)]), "side"),
+            (.circle(segments: 8), "cap"),
+        ]
+        let mesh = Mesh.convexHull(of: paths)
+        XCTAssertTrue(mesh.isWatertight)
+        let caps = mesh.polygons.filter { $0.plane.normal == -.unitZ }
+        XCTAssertFalse(caps.isEmpty)
+        XCTAssertTrue(caps.allSatisfy { $0.material == AnyHashable("cap") })
+        XCTAssertTrue(caps.flatMap(\.vertices).allSatisfy { $0.normal == -.unitZ })
+        let sides = mesh.polygons.filter { $0.plane.normal.z > 0 }
+        XCTAssertEqual(sides.count, 8)
+        XCTAssertTrue(sides.allSatisfy { $0.material == AnyHashable("side") })
+        XCTAssertTrue(sides.contains { face in
+            face.vertices.contains { !$0.normal.isApproximatelyEqual(to: face.plane.normal) }
+        })
+    }
+
     func testConvexHullOfPointsCanBeCancelled() {
         let points = (0 ..< 1_000).map { i in
             Vector(
