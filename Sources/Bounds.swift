@@ -149,12 +149,10 @@ public extension Bounds {
     /// Creates a bounds from a collection of bounds.
     /// - Parameter bounds: A collection of existing bounds that the bounds contains.
     init(_ bounds: some Collection<Bounds>) {
-        self = bounds.reduce(.empty) {
-            Bounds(min: Euclid.min($0.min, $1.min), max: Euclid.max($0.max, $1.max))
-        }
+        self = bounds.reduce(.empty) { $0.union($1) }
     }
 
-    /// A Boolean value that indicates whether the bounds is empty (has zero volume).
+    /// Whether the bounds has an inverted axis or collapses to a single point.
     var isEmpty: Bool {
         size == .zero
     }
@@ -204,12 +202,13 @@ public extension Bounds {
     }
 
     /// Creates a new bounds that contains both the specified bounds and this one.
+    /// Inverted bounds are ignored. Point bounds contribute their position.
     /// - Parameter other: The other bounds to be included.
     /// - Returns: The combined bounds.
     func union(_ other: Bounds) -> Bounds {
-        if isEmpty {
-            return other
-        } else if other.isEmpty {
+        if hasNegativeVolume {
+            return other.hasNegativeVolume ? .empty : other
+        } else if other.hasNegativeVolume {
             return self
         }
         return Bounds(

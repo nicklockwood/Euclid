@@ -40,6 +40,34 @@ final class BoundsTests: XCTestCase {
         XCTAssertEqual(c, a)
     }
 
+    func testUnionOfPointBounds() {
+        let a = Bounds(.zero, .zero)
+        let b = Bounds(.unitZ, .unitZ)
+        let expected = Bounds(.zero, .unitZ)
+        XCTAssertEqual(a.union(b), expected)
+        XCTAssertEqual(b.union(a), expected)
+        XCTAssertEqual(Bounds([a, b]), expected)
+    }
+
+    func testUnionOfPointAndFlatBounds() {
+        let point = Bounds(.unitZ, .unitZ)
+        let plane = Bounds([-1, -1, 0], [1, 1, 0])
+        let expected = Bounds([-1, -1, 0], [1, 1, 1])
+        XCTAssertEqual(point.union(plane), expected)
+        XCTAssertEqual(plane.union(point), expected)
+        XCTAssertEqual(Bounds([point, plane]), expected)
+    }
+
+    func testUnionIgnoresInvertedBounds() {
+        let inverted = Bounds(min: [2, 3, 4], max: [1, 5, 6])
+        let point = Bounds(.unitZ, .unitZ)
+        XCTAssertEqual(inverted.union(point), point)
+        XCTAssertEqual(point.union(inverted), point)
+        XCTAssertEqual(Bounds([point, inverted]), point)
+        XCTAssertEqual(Bounds([inverted]), .empty)
+        XCTAssertEqual(inverted.union(.empty), .empty)
+    }
+
     // MARK: Intersection
 
     func testIntersectionOfCoincidingBounds() {
