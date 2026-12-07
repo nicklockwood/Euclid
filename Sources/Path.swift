@@ -500,6 +500,11 @@ public extension Path {
                     } else {
                         continue
                     }
+                    let end = pathpoints[i].count - 1
+                    let startPosition = p[0].position
+                    if pathpoints[i][end].position.isApproximatelyEqual(to: startPosition, absoluteTolerance: d) {
+                        pathpoints[i][end].position = startPosition
+                    }
                     pathpoints.remove(at: j)
                     continue outer
                 }
