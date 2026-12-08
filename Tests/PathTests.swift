@@ -1210,6 +1210,19 @@ final class PathTests: XCTestCase {
         XCTAssertEqual(path.points, Path.arc(angle: .pi, segments: 8).points)
     }
 
+    func testClosingAndJoiningPathsWithFewerThanThreePoints() {
+        let isolated = Path([.point(3, 4)])
+        let first = Path.line([0, 0], [1, 0])
+        let second = Path.line([1, 0], [1, 1])
+
+        XCTAssertEqual(Path.empty.closed(), .empty)
+        XCTAssertEqual(isolated.closed(), isolated)
+        XCTAssertEqual(first.closed().points.map(\.position), [[0, 0], [1, 0], [0, 0]])
+
+        let joined = Path(subpaths: [.empty, isolated, first, second])
+        XCTAssertEqual(joined.subpaths, [isolated, Path([.point(0, 0), .point(1, 0), .point(1, 1)])])
+    }
+
     func testLinkedSubpathsCloseWithinJoiningTolerance() {
         let first = Path([.point(0, 0), .point(1, 0), .point(1, 1)])
         let second = Path([.point(1 + epsilon / 2, 1), .point(0, 1), .point(0, epsilon / 2)])
@@ -1218,6 +1231,26 @@ final class PathTests: XCTestCase {
         XCTAssertEqual(path, expected)
         XCTAssertTrue(path.isClosed)
         XCTAssertTrue(path.inset(by: 0.1).isClosed)
+    }
+
+    func testIndependentShortEdgeDoesNotPreventClosingJoinedSubpaths() {
+        let first = Path([.point(0, 0), .point(1, 0), .point(1, 1)])
+        let second = Path([.point(1 + epsilon / 2, 1), .point(0, 1), .point(0, epsilon / 2)])
+        let other = Path([
+            .point(100, 0), .point(100 + epsilon / 5, 0), .point(105, 10), .point(95, 10), .point(100, 0),
+        ])
+        XCTAssertEqual(other.points.count, 5)
+        let joined = Path(subpaths: [first, second])
+        XCTAssertEqual(Path(subpaths: [first, second, other]).subpaths, [joined, other])
+        XCTAssertTrue(joined.isClosed)
+    }
+
+    func testShortEdgeAtJoinKeepsFragmentsSeparate() {
+        let first = Path([.point(0, 0), .point(epsilon / 5, 0)])
+        let second = Path([.point(epsilon / 2, 0), .point(1, 0)])
+        let path = Path(subpaths: [first, second])
+        XCTAssertEqual(path.subpaths, [first, second])
+        XCTAssertFalse(path.isClosed)
     }
 
     func testLinkedSubpathsPreserveCurvedEndpoint() {
