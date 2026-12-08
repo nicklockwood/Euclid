@@ -1,5 +1,10 @@
 # Change Log
 
+## [0.10.11](https://github.com/nicklockwood/Euclid/releases/tag/0.10.11) (2026-12-08)
+
+- Fixed short edges on separate contours interfering with path joins
+- Fixed `Path.closed()` for nearly coincident endpoints and degenerate closing edges
+
 ## [0.10.10](https://github.com/nicklockwood/Euclid/releases/tag/0.10.10) (2026-12-07)
 
 - Added a `Mesh.convexHull()` overload for paths with individual materials
