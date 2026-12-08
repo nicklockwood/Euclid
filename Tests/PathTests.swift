@@ -1223,6 +1223,19 @@ final class PathTests: XCTestCase {
         XCTAssertEqual(joined.subpaths, [isolated, Path([.point(0, 0), .point(1, 0), .point(1, 1)])])
     }
 
+    func testClosingPathSnapsNearbyEndpoints() {
+        let corners: [PathPoint] = [.point(0, 0), .point(1, 0), .point(1, 1), .point(0, 1)]
+        let path = Path(corners + [.point(0, epsilon / 100)], windingRule: .evenOdd)
+        XCTAssertFalse(path.isClosed)
+        XCTAssertEqual(path.closed(), Path(corners + [corners[0]], windingRule: .evenOdd))
+    }
+
+    func testClosingPathSanitizesDegenerateClosingSegments() {
+        let open = Path([.point(0, 0), .point(1, 0), .point(1, 1), .point(0, 1), .point(0, -1)])
+        let closed = Path([.point(0, 0), .point(1, 0), .point(1, 1), .point(0, 1), .point(0, 0)])
+        XCTAssertEqual(open.closed(), closed)
+    }
+
     func testLinkedSubpathsCloseWithinJoiningTolerance() {
         let first = Path([.point(0, 0), .point(1, 0), .point(1, 1)])
         let second = Path([.point(1 + epsilon / 2, 1), .point(0, 1), .point(0, epsilon / 2)])

@@ -436,8 +436,13 @@ public extension Path {
             return self
         }
         switch storage {
-        case let .points(points):
-            return .init(unchecked: .points(points + [points[0]]), plane: plane, windingRule: windingRule)
+        case var .points(points):
+            if points.endpointsMeetWithinJoiningTolerance {
+                points[points.count - 1] = points[0]
+            } else {
+                points.append(points[0])
+            }
+            return .init(unchecked: .points(sanitizePoints(points)), plane: plane, windingRule: windingRule)
         case let .subpaths(subpaths):
             return .init(unchecked: .subpaths(subpaths.map { $0.closed() }), plane: plane, windingRule: windingRule)
         }
