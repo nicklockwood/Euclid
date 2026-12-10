@@ -680,6 +680,21 @@ final class PathCSGTests: XCTestCase {
 
     // MARK: Mesh clipping
 
+    func testMeshClippingDoesNotJoinSeparateContoursAtSharedEndpoint() {
+        let left = Path([.point(-2, 0), .point(-1, -1), .point(0, 0), .point(-1, 1)]).closed()
+        let right = left.translated(by: [2, 0, 0])
+        let path = Path(subpaths: [left, right])
+        let cutter = Mesh.cube(size: [6, 4, 2]).translated(by: [0, -2, 0])
+
+        let clipped = path.clipped(to: cutter)
+
+        XCTAssertEqual(clipped.subpaths.count, 2)
+        XCTAssertEqual(Set(clipped.subpaths.map { Set($0.points.map(\.position)) }), Set([
+            Set([Vector(-2, 0), Vector(-1, 1), .zero]),
+            Set([Vector(2, 0), Vector(1, 1), .zero]),
+        ]))
+    }
+
     func testPathClippedToMeshReturnsRejectedFragments() {
         let path = Path.line([-1, 0, 0], [1, 0, 0])
         let bsp = BSP(Mesh.cube()) { false }

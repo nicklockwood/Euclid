@@ -87,9 +87,15 @@ extension BSP {
         _ isCancelled: CancellationHandler
     ) -> Path {
         var out: [Path]?
-        return Path(subpaths: path.subpaths.flatMap {
-            clip($0, keeping, &out, isCancelled)
-        })
+        var subpaths = [Path]()
+        for subpath in path.subpaths {
+            guard !isCancelled() else { return .empty }
+            // Rejoin fragments of this contour without linking it to another contour.
+            let fragments = clip(subpath, keeping, &out, isCancelled)
+            subpaths += Path(subpaths: fragments).subpaths.filter { !$0.isEmpty }
+        }
+        return isCancelled() ? .empty :
+            Path(unchecked: .subpaths(subpaths), plane: nil, windingRule: path.windingRule)
     }
 
     func split(

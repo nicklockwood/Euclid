@@ -765,6 +765,32 @@ final class MeshTests: XCTestCase {
         XCTAssertTrue(vertices.allSatisfy { $0.color == red })
     }
 
+    func testMeshIntersectionReconcilesClippingCracks() {
+        let rotation = Rotation.yaw(.radians(0.0123121232135 * .pi))
+        let box = Mesh.cube(size: 0.5).triangulate().rotated(by: rotation)
+        let cutter = Mesh.sphere(radius: 0.1, slices: 64, wrapMode: .none)
+            .translated(by: [0.2162137794494629, 0.15651879429817198, 0.24216435909271242])
+            .rotated(by: rotation)
+
+        let boundary = Path(box.edges(intersecting: cutter).sorted())
+
+        XCTAssertFalse(boundary.isEmpty)
+        XCTAssertEqual(boundary.subpaths.count, 1)
+        XCTAssertTrue(boundary.isClosed)
+    }
+
+    func testMeshIntersectionPreservesSmallSeparateContours() {
+        let box = Mesh.cube(size: 2)
+        let large = Mesh.sphere(radius: 0.2, slices: 32).translated(by: [-0.5, 0, 1])
+        let small = Mesh.sphere(radius: 0.002, slices: 32).translated(by: [0.5, 0, 1])
+
+        let boundary = Path(box.edges(intersecting: large.merge(small)).sorted())
+
+        XCTAssertEqual(boundary.subpaths.count, 2)
+        XCTAssertTrue(boundary.isClosed)
+        XCTAssertTrue(boundary.subpaths.contains { $0.length < 0.02 })
+    }
+
     // MARK: plane intersection
 
     func testCubePlaneIntersection() {

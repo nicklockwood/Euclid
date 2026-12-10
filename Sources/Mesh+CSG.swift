@@ -1049,7 +1049,8 @@ public extension Mesh {
         }
         let bsp = BSP(a, isCancelled)
         let polygons = boundsTest(intersection, b.polygons, isCancelled)
-        return bsp.clip(polygons, .lessThan, isCancelled).holeEdges(isCancelled: isCancelled)
+        let boundary = bsp.clip(polygons, .lessThan, isCancelled).holeEdges(isCancelled: isCancelled)
+        return boundary.reconcilingIntersectionEdges(isCancelled: isCancelled)
     }
 
     /// Reflects each polygon of the mesh along a plane.
@@ -1057,6 +1058,86 @@ public extension Mesh {
     /// - Returns: A ``Mesh`` representing the reflected mesh.
     func reflected(along plane: Plane) -> Mesh {
         mapPolygons { $0.reflected(along: plane) }
+    }
+}
+
+private extension Set<LineSegment> {
+    /// Cancels internal edges left by cracks and T-junctions between clipped polygons.
+    func reconcilingIntersectionEdges(isCancelled: CancellationHandler) -> Self {
+        func toggleEdge(from start: Vector, to end: Vector, in edges: inout Set<LineSegment>) {
+            guard let edge = LineSegment(undirected: start, end) else { return }
+            if !edges.insert(edge).inserted { edges.remove(edge) }
+        }
+
+        guard !isCancelled() else { return [] }
+        guard count > 1 else { return self }
+        var positions = Set<Vector>()
+        for (index, edge) in enumerated() {
+            if index.isMultiple(of: cancellationCheckInterval), isCancelled() { return [] }
+            positions.insert(edge.start)
+            positions.insert(edge.end)
+        }
+        var vertices = VertexSet(precision: epsilon)
+        var snapped = [Vector: Vector]()
+        // Choose a stable representative when several endpoints lie within the tolerance.
+        for (index, point) in positions.sorted().enumerated() {
+            if index.isMultiple(of: cancellationCheckInterval), isCancelled() { return [] }
+            snapped[point] = vertices.insert(Vertex(point)).position
+        }
+        var edges = Set<LineSegment>()
+        var endpoints = Set<Vector>()
+        for (index, edge) in enumerated() {
+            if index.isMultiple(of: cancellationCheckInterval), isCancelled() { return [] }
+            let start = snapped[edge.start]!, end = snapped[edge.end]!
+            toggleEdge(from: start, to: end, in: &edges)
+        }
+        for edge in edges {
+            endpoints.insert(edge.start)
+            endpoints.insert(edge.end)
+        }
+        let byX = endpoints.sorted { $0.x < $1.x }
+        let byY = endpoints.sorted { $0.y < $1.y }
+        let byZ = endpoints.sorted { $0.z < $1.z }
+        var result = Set<LineSegment>()
+        for edge in edges {
+            guard !isCancelled() else { return [] }
+            let size = edge.bounds.size
+            let bounds = edge.bounds.inset(by: -epsilon)
+            let (ordered, axis): ([Vector], KeyPath<Vector, Double>) = if size.x >= size.y, size.x >= size.z {
+                (byX, \.x)
+            } else if size.y >= size.z {
+                (byY, \.y)
+            } else {
+                (byZ, \.z)
+            }
+            let minimum = bounds.min[keyPath: axis], maximum = bounds.max[keyPath: axis]
+            var lower = 0, upper = ordered.count
+            while lower < upper {
+                let middle = lower + (upper - lower) / 2
+                if ordered[middle][keyPath: axis] < minimum {
+                    lower = middle + 1
+                } else {
+                    upper = middle
+                }
+            }
+            var cuts = [Vector]()
+            for (index, point) in ordered[lower...].enumerated() {
+                if index.isMultiple(of: cancellationCheckInterval), isCancelled() { return [] }
+                if point[keyPath: axis] > maximum { break }
+                if bounds.intersects(point), edge.intersects(point, includingEndpoints: false) {
+                    cuts.append(point)
+                }
+            }
+            let direction = edge.direction
+            cuts.sort { ($0 - edge.start).dot(direction) < ($1 - edge.start).dot(direction) }
+            var start = edge.start
+            for cut in cuts {
+                toggleEdge(from: start, to: cut, in: &result)
+                start = cut
+            }
+            toggleEdge(from: start, to: edge.end, in: &result)
+        }
+        return isCancelled() ? [] : result
     }
 }
 
