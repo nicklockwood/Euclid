@@ -15,6 +15,12 @@ import AppKit
 #endif
 
 final class ColorTests: XCTestCase {
+    func testColorIsFinite() {
+        XCTAssertTrue(Color.white.isFinite)
+        XCTAssertFalse(Color(red: .infinity, green: 0, blue: 0).isFinite)
+        XCTAssertFalse(Color.clear.withAlphaComponent(.nan).isFinite)
+    }
+
     func testSRGBTransferFunctionsPreserveAlphaAndExtendedRange() {
         let encoded = Color(red: 0.5, green: 0.02, blue: 1.25, alpha: 0.5)
         let linear = encoded.toLinear()

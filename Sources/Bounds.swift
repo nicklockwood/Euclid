@@ -152,6 +152,11 @@ public extension Bounds {
         self = bounds.reduce(.empty) { $0.union($1) }
     }
 
+    /// Whether both corners have finite coordinates. The ``empty`` sentinel has infinite coordinates.
+    var isFinite: Bool {
+        min.isFinite && max.isFinite
+    }
+
     /// Whether the bounds has an inverted axis or collapses to a single point.
     var isEmpty: Bool {
         size == .zero

@@ -242,6 +242,11 @@ public extension Color {
         red * 0.2126 + green * 0.7152 + blue * 0.0722
     }
 
+    /// Whether all stored components are finite, including alpha.
+    var isFinite: Bool {
+        red.isFinite && green.isFinite && blue.isFinite && alpha.isFinite
+    }
+
     /// Creates a copy of the color updated with the specified alpha component.
     func withAlphaComponent(_ alpha: Double) -> Color {
         .init(red: red, green: green, blue: blue, alpha: alpha)

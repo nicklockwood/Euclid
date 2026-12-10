@@ -10,6 +10,12 @@
 import XCTest
 
 final class BoundsTests: XCTestCase {
+    func testBoundsIsFinite() {
+        XCTAssertTrue(Bounds(.zero, .zero).isFinite)
+        XCTAssertFalse(Bounds.empty.isFinite)
+        XCTAssertFalse(Bounds(min: .zero, max: [1, .infinity, 1]).isFinite)
+    }
+
     // MARK: Union
 
     func testUnionOfCoincidingBounds() {
