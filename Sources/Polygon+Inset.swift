@@ -437,7 +437,10 @@ private extension Collection<Plane> {
         case 1:
             return planes[0].nearestPoint(to: position)
         case 2:
-            return planes[0].intersection(with: planes[1])?.nearestPoint(to: position) ?? position
+            if let line = planes[0].intersection(with: planes[1]) {
+                return line.nearestPoint(to: position)
+            }
+            return planes.bestFitIntersection(near: position) ?? position
         case 3:
             if let line = planes[0].intersection(with: planes[1]),
                let point = line.intersection(with: planes[2])
@@ -446,7 +449,7 @@ private extension Collection<Plane> {
             }
             fallthrough
         default:
-            return planes.bestFitIntersection ?? position
+            return planes.bestFitIntersection(near: position) ?? position
         }
     }
 }

@@ -370,6 +370,22 @@ final class MeshInsetTests: XCTestCase {
         }
     }
 
+    func testInsetMovesTheTipOfAnAlmostFlatTriangulatedCap() throws {
+        let cube = Mesh.cube(size: 2)
+        let cap = try XCTUnwrap(cube.polygons.first { $0.plane.normal == .unitZ })
+        let tip = Vector(0, 0, 1.0001)
+        let triangles = try cap.orderedEdges.map { edge in
+            try XCTUnwrap(Polygon([edge.start, edge.end, tip]))
+        }
+        let source = Mesh(cube.polygons.filter { $0 != cap } + triangles)
+        XCTAssertTrue(source.polygons.areWatertight)
+        for distance in [-0.1, 0.1] {
+            let mesh = source.inset(by: distance)
+            XCTAssertTrue(mesh.polygons.areWatertight)
+            XCTAssertEqual(mesh.bounds.max.z, tip.z - distance, accuracy: 2e-5)
+        }
+    }
+
     func testRemovesCollapsedInsetSheetsAcrossNormalCells() throws {
         let front = try XCTUnwrap(Polygon([Vector(-1, -1), [1, -1], [1, 1], [-1, 1]]))
         let back = front.inverted()

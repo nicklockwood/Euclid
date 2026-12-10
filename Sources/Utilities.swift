@@ -1123,8 +1123,9 @@ func linePlaneIntersection(_ origin: Vector, _ direction: Vector, _ plane: Plane
 // MARK: Plane utilities
 
 extension Collection<Plane> {
-    /// Finds the least-squares intersection point for a set of planes.
-    var bestFitIntersection: Vector? {
+    /// Finds a least-squares intersection, using the reference point to constrain weak directions.
+    func bestFitIntersection(near point: Vector) -> Vector? {
+        guard !isEmpty else { return nil }
         var xColumn = Vector.zero
         var yColumn = Vector.zero
         var zColumn = Vector.zero
@@ -1134,13 +1135,20 @@ extension Collection<Plane> {
             xColumn += normal * normal.x
             yColumn += normal * normal.y
             zColumn += normal * normal.z
-            offset += normal * plane.w
+            offset += normal * (plane.w - normal.dot(point))
         }
-        let determinant = xColumn.dot(yColumn.cross(zColumn))
-        guard abs(determinant) > epsilon else {
-            return nil
+        var determinant = xColumn.dot(yColumn.cross(zColumn))
+        if determinant <= epsilon {
+            // Nearly parallel planes still determine the offset normal to the surface.
+            // Penalize movement in directions the planes do not constrain.
+            let weight = sqrt(epsilon) * Double(count)
+            xColumn.x += weight
+            yColumn.y += weight
+            zColumn.z += weight
+            determinant = xColumn.dot(yColumn.cross(zColumn))
         }
-        return Vector(
+        guard determinant > 0 else { return nil }
+        return point + Vector(
             offset.dot(yColumn.cross(zColumn)) / determinant,
             xColumn.dot(offset.cross(zColumn)) / determinant,
             xColumn.dot(yColumn.cross(offset)) / determinant
