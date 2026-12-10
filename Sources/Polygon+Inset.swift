@@ -79,6 +79,7 @@ private extension Polygon {
             }
             let flatteningPlane = FlatteningPlane(normal: polygon.plane.normal)
             let points = vertices.map { flatteningPlane.flattenPoint($0.position) }
+            // Adjacent offset planes can displace a vertex away from this face's offset plane.
             if pointsAreSelfIntersecting(points, isClosed: true) {
                 let resolved = resolveInsetIntersections(
                     in: vertices,
@@ -88,23 +89,11 @@ private extension Polygon {
                     interpolate: { $0.lerp($1, $2) }
                 ).dropLast()
                 if resolved.count > 2, !verticesAreDegenerate(resolved) {
-                    return [Polygon(
-                        unchecked: Array(resolved),
-                        normal: polygon.plane.normal,
-                        isConvex: nil, // Inset can alter shape
-                        sanitizeNormals: false,
-                        material: polygon.material
-                    )]
+                    return [Polygon](Array(resolved), material: polygon.material, isCancelled: isCancelled)
                 }
             }
             if vertices.count > 2, !verticesAreDegenerate(vertices) {
-                return [Polygon(
-                    unchecked: vertices,
-                    normal: polygon.plane.normal,
-                    isConvex: nil, // Inset can alter shape
-                    sanitizeNormals: false,
-                    material: polygon.material
-                )]
+                return [Polygon](vertices, material: polygon.material, isCancelled: isCancelled)
             }
             let resolved = resolveInsetIntersections(
                 in: vertices,
@@ -114,25 +103,21 @@ private extension Polygon {
                 interpolate: { $0.lerp($1, $2) }
             ).dropLast()
             if resolved.count > 2, !verticesAreDegenerate(resolved) {
-                return [Polygon(
-                    unchecked: Array(resolved),
-                    normal: polygon.plane.normal,
-                    isConvex: nil, // Inset can alter shape
-                    sanitizeNormals: false,
-                    material: polygon.material
-                )]
+                return [Polygon](Array(resolved), material: polygon.material, isCancelled: isCancelled)
             }
-            return polygon.splitCollapsedInset(vertices, by: distance) ?? []
+            return polygon.splitCollapsedInset(vertices, by: distance, isCancelled: isCancelled) ?? []
         }
         let polygons = moved(self)
         if !polygons.isEmpty {
             return polygons
         }
-        return triangulate().flatMap(moved)
+        return triangulate(isCancelled: isCancelled).flatMap(moved)
     }
 
     /// Splits a concave inset polygon around the first pair of edges that collapsed.
-    func splitCollapsedInset(_ insetVertices: [Vertex], by distance: Double) -> [Polygon]? {
+    func splitCollapsedInset(
+        _ insetVertices: [Vertex], by distance: Double, isCancelled: Euclid.CancellationHandler
+    ) -> [Polygon]? {
         let source = vertices
         let inset = insetVertices
         let count = min(source.count, inset.count)
@@ -157,11 +142,7 @@ private extension Polygon {
             guard vertices.count > 2, !verticesAreDegenerate(vertices) else {
                 return []
             }
-            return [Polygon](
-                Array(vertices),
-                plane: plane,
-                material: material
-            )
+            return [Polygon](vertices, material: material, isCancelled: isCancelled)
         }
     }
 

@@ -560,8 +560,13 @@ extension [Polygon] {
         ensureConvex: Bool = false,
         maxSides: Int = .max,
         material: Polygon.Material?,
-        id: Int = 0
+        id: Int = 0,
+        isCancelled: CancellationHandler = { false }
     ) {
+        guard !isCancelled() else {
+            self = []
+            return
+        }
         if let polygon = Polygon(vertices, material: material)?.withID(id) {
             self = [polygon]
             return
@@ -573,16 +578,16 @@ extension [Polygon] {
             sanitizeNormals: true,
             material: material,
             id: id,
-            isCancelled: { false }
+            isCancelled: isCancelled
         )
         let groupedByPlane = plane.map { [($0, triangles)] } ?? triangles.groupedByPlane(
-            isCancelled: { false }
+            isCancelled: isCancelled
         )
         self = groupedByPlane.flatMap {
             $0.polygons.coplanarDetessellate(
                 ensureConvex: ensureConvex,
                 maxSides: maxSides,
-                isCancelled: { false }
+                isCancelled: isCancelled
             )
         }
     }

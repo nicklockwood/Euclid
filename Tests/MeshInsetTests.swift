@@ -348,6 +348,28 @@ final class MeshInsetTests: XCTestCase {
         XCTAssertEqual(Set(mesh.polygons.map(\.material)), [material])
     }
 
+    func testInsetRebuildsPlanesOfMovedPyramidFaces() throws {
+        let corners: [Vector] = [[-2, -1], [2, -1], [2, 1], [-2, 1]]
+        let tip = Vector(0.4, 0.1, 1.5)
+        let base = try XCTUnwrap(Polygon(corners.reversed()))
+        let sides = try zip(corners, corners.dropFirst() + corners.prefix(1)).map { a, b in
+            try XCTUnwrap(Polygon([a, b, tip]))
+        }
+        let source = Mesh([base] + sides)
+        XCTAssertTrue(source.polygons.areWatertight)
+        for distance in [-0.05, 0.05] {
+            let mesh = source.inset(by: distance)
+            XCTAssertEqual(mesh.polygons.count, source.polygons.count)
+            XCTAssertTrue(mesh.polygons.areWatertight)
+            XCTAssertTrue(mesh.polygons.allSatisfy { polygon in
+                polygon.vertices.allSatisfy(polygon.plane.intersects)
+            })
+            XCTAssertTrue(zip(sides, mesh.polygons.dropFirst()).contains {
+                !$0.plane.isParallel(to: $1.plane)
+            })
+        }
+    }
+
     func testInsetConeDoesNotTurnTipInsideOut() {
         let cone = Mesh.cone()
         let mesh = cone.inset(by: 0.1)
