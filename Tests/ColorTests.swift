@@ -15,6 +15,18 @@ import AppKit
 #endif
 
 final class ColorTests: XCTestCase {
+    func testColorHexString() {
+        let opaque = Color(red: 1, green: 0, blue: 1)
+        let transparent = opaque.withAlphaComponent(136.0 / 255)
+        XCTAssertEqual(Color(hexString: "#f0F"), opaque)
+        XCTAssertEqual(Color(hexString: "ff00ff"), opaque)
+        XCTAssertEqual(Color(hexString: "f0f8"), transparent)
+        XCTAssertEqual(Color(hexString: "#ff00ff88"), transparent)
+        for invalid in ["", "#ff", "#ff00fg", "+12345", "ff00ff "] {
+            XCTAssertNil(Color(hexString: invalid), invalid)
+        }
+    }
+
     func testColorIsFinite() {
         XCTAssertTrue(Color.white.isFinite)
         XCTAssertFalse(Color(red: .infinity, green: 0, blue: 0).isFinite)

@@ -214,6 +214,26 @@ public extension Color {
         self.init(unchecked: components)
     }
 
+    /// Creates a color from RGB, RGBA, RRGGBB, or RRGGBBAA hex digits, optionally prefixed with `#`.
+    /// Returns `nil` for an invalid string. Alpha defaults to 1 when omitted.
+    init?(hexString: String) {
+        var digits = hexString.hasPrefix("#") ? String(hexString.dropFirst()) : hexString
+        guard digits.utf8.allSatisfy({
+            (48 ... 57).contains($0) || (65 ... 70).contains($0) || (97 ... 102).contains($0)
+        }) else { return nil }
+        if digits.count == 3 || digits.count == 4 {
+            digits = digits.map { "\($0)\($0)" }.joined()
+        }
+        if digits.count == 6 { digits += "ff" }
+        guard digits.count == 8, let rgba = UInt32(digits, radix: 16) else { return nil }
+        self.init(
+            red: Double(rgba >> 24) / 255,
+            green: Double(rgba >> 16 & 0xFF) / 255,
+            blue: Double(rgba >> 8 & 0xFF) / 255,
+            alpha: Double(rgba & 0xFF) / 255
+        )
+    }
+
     /// Returns an array containing the red, green, blue, and alpha components of the color.
     var components: [Double] {
         [red, green, blue, alpha]
