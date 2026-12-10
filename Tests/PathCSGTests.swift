@@ -252,6 +252,31 @@ final class PathCSGTests: XCTestCase {
         XCTAssertEqual(Mesh.fill(result, faces: .front).surfaceArea, 1536, accuracy: 1e-6)
     }
 
+    func testPathHullOfPointsPreservesDegenerateOutlines() throws {
+        let points: [Vector] = [[1, 0, 2], [3, 0, 2], [2, 0, 2]]
+        let segment = try XCTUnwrap(Path.convexHull(of: points))
+        XCTAssertFalse(segment.isClosed)
+        XCTAssertEqual(Set(segment.points.map(\.position)), Set([points[0], points[1]]))
+        XCTAssertEqual(Path.convexHull(of: [points[0]])?.points.map(\.position), [points[0]])
+        XCTAssertEqual(Path.convexHull(of: points, isCancelled: { true }), .empty)
+    }
+
+    func testPathHullOfVerticesPreservesColorsAndWinding() throws {
+        let vertices = [
+            Vertex([0, 0, 1], nil, nil, .red),
+            Vertex([2, 0, 1], nil, nil, .green),
+            Vertex([0, 2, 1], nil, nil, .blue),
+            Vertex([0.5, 0.5, 1], nil, nil, .white),
+        ]
+        let hull = try XCTUnwrap(Path.convexHull(of: vertices, normal: -.unitZ))
+        XCTAssertTrue(hull.isClosed)
+        XCTAssertEqual(hull.faceNormal, -.unitZ)
+        XCTAssertEqual(Set(hull.points.compactMap(\.color)), Set([.red, .green, .blue]))
+        XCTAssertEqual(Path.convexHull(of: vertices.map(\.position), normal: -.unitZ)?.faceNormal, -.unitZ)
+        XCTAssertNil(Path.convexHull(of: vertices + [Vertex(.zero)]))
+        XCTAssertNil(Path.convexHull(of: [Vector(.infinity, 0, 0)]))
+    }
+
     func testPathHullAndMinkowskiSumOfSquares() throws {
         let a = Path.square(size: 2)
         let b = a.translated(by: [3, 0, 0])

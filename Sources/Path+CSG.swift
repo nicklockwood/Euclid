@@ -121,6 +121,62 @@ public extension Path {
         }, isCancelled: isCancelled)
     }
 
+    /// Returns the planar convex hull of a collection of points.
+    /// - Parameter normal: An optional direction to use for the hull's winding.
+    /// - Returns: A closed path, a segment or point for degenerate inputs, or `nil` for invalid inputs.
+    ///   Empty inputs and cancellation return an empty path.
+    @_disfavoredOverload
+    static func convexHull(
+        of points: some Collection<Vector>,
+        normal: Vector? = nil,
+        isCancelled: CancellationHandler = { false }
+    ) -> Path? {
+        convexHull(of: points.lazy.map { Vertex($0) }, normal: normal, isCancelled: isCancelled)
+    }
+
+    /// Returns the planar convex hull of a collection of vertices, preserving their colors.
+    /// - Parameters:
+    ///   - vertices: Vertices with finite, coplanar positions.
+    ///   - normal: An optional direction to use for the hull's winding.
+    ///   - isCancelled: Callback used to cancel the operation.
+    /// - Returns: A closed path, a segment or point for degenerate inputs, or `nil` for invalid inputs.
+    ///   Empty inputs and cancellation return an empty path.
+    @_disfavoredOverload
+    static func convexHull(
+        of vertices: some Collection<Vertex>,
+        normal: Vector? = nil,
+        isCancelled: CancellationHandler = { false }
+    ) -> Path? {
+        guard !isCancelled(), let first = vertices.first else { return .empty }
+        guard vertices.allSatisfy({ !isCancelled() && $0.position.isFinite }) else {
+            return isCancelled() ? .empty : nil
+        }
+        let start = vertices.max {
+            ($0.position - first.position).lengthSquared < ($1.position - first.position).lengthSquared
+        } ?? first
+        let end = vertices.max {
+            ($0.position - start.position).lengthSquared < ($1.position - start.position).lengthSquared
+        } ?? start
+        let axis = end.position - start.position
+        let third = vertices.max {
+            axis.cross($0.position - start.position).lengthSquared <
+                axis.cross($1.position - start.position).lengthSquared
+        }
+        if isCancelled() { return .empty }
+        guard let third, let plane = Plane(
+            normal: axis.cross(third.position - start.position), pointOnPlane: start.position
+        ) else {
+            return Path([start, end].map { .point($0.position, color: $0.color) })
+        }
+        guard vertices.allSatisfy({ !isCancelled() && plane.intersects($0.position) }) else {
+            return isCancelled() ? .empty : nil
+        }
+        let mesh = Mesh.convexHull(of: vertices, isCancelled: isCancelled)
+        if isCancelled() { return .empty }
+        let facing = (normal ?? plane.normal).dot(plane.normal) < 0 ? -plane.normal : plane.normal
+        return union(mesh.polygons.filter { $0.plane.normal.dot(facing) > 0 }.map(Path.init), isCancelled: isCancelled)
+    }
+
     /// Returns the boundary of the Minkowski sum of two closed, coplanar paths.
     /// Empty paths are ignored, matching mesh Minkowski sums.
     /// Returns `nil` for invalid inputs, or an empty path on cancellation.
