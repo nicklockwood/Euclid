@@ -747,6 +747,11 @@ extension Collection<Polygon> {
         inconsistentlyWoundEdges.isEmpty
     }
 
+    /// Whether each edge is shared by exactly two oppositely wound faces.
+    var hasClosedManifoldEdges: Bool {
+        windingEdgeMap.values.allSatisfy { $0.count == 2 && $0[0].sign != $0[1].sign }
+    }
+
     /// Returns all edges that exist at the boundary of a hole.
     var holeEdges: Set<LineSegment> {
         holeEdges { false }
@@ -2209,6 +2214,20 @@ extension Polygon {
         }
 
         return containsInteriorSample(self, other) && containsInteriorSample(other, self)
+    }
+
+    /// Returns a copy, flipping vertex normals whose dot product with the face normal is negative.
+    func withVertexNormalsFacingPlane() -> Polygon {
+        Polygon(
+            unchecked: vertices.map {
+                let normal = $0.normal.dot(plane.normal) < 0 ? -$0.normal : $0.normal
+                return $0.withNormal(normal)
+            },
+            plane: plane,
+            isConvex: isConvex,
+            sanitizeNormals: false,
+            material: material
+        )
     }
 }
 

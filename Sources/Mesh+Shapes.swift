@@ -3113,22 +3113,8 @@ private extension Collection<Polygon> {
         return result
     }
 
+    /// Flips back-facing vertex normals relative to each polygon's own face normal.
     func withVertexNormalsFacingPlane() -> [Polygon] {
         map { $0.withVertexNormalsFacingPlane() }
-    }
-}
-
-private extension Polygon {
-    func withVertexNormalsFacingPlane() -> Polygon {
-        Polygon(
-            unchecked: vertices.map {
-                let normal = $0.normal.dot(plane.normal) < 0 ? -$0.normal : $0.normal
-                return $0.withNormal(normal)
-            },
-            plane: plane,
-            isConvex: isConvex,
-            sanitizeNormals: false,
-            material: material
-        )
     }
 }

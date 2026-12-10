@@ -386,6 +386,28 @@ final class MeshInsetTests: XCTestCase {
         }
     }
 
+    func testInsetSeparatesSolidAcrossCollapsedTriangulatedBridge() {
+        let outline = Path([
+            .point(-3, -1.5), .point(-0.5, -1.5), .point(-0.5, -0.4),
+            .point(0.5, -0.4), .point(0.5, -1.5), .point(3, -1.5),
+            .point(3, 1.5), .point(0.5, 1.5), .point(0.5, 0.4),
+            .point(-0.5, 0.4), .point(-0.5, 1.5), .point(-3, 1.5),
+        ]).closed()
+        let source = Mesh.extrude(outline, depth: 3).triangulate().withoutTexcoords()
+        XCTAssertTrue(source.polygons.areWatertight)
+
+        let result = source.inset(by: 0.6)
+        XCTAssertTrue(result.polygons.areWatertight)
+        XCTAssertTrue(result.polygons.areConsistentlyWound)
+        XCTAssertEqual(result.submeshes.count, 2)
+        XCTAssertEqual(result.bounds.min.x, -2.4, accuracy: 0.08)
+        XCTAssertEqual(result.bounds.max.x, 2.4, accuracy: 0.08)
+        for part in result.submeshes {
+            XCTAssertTrue(part.bounds.max.x < 0 || part.bounds.min.x > 0)
+            XCTAssertGreaterThan(part.signedVolume, 0)
+        }
+    }
+
     func testRemovesCollapsedInsetSheetsAcrossNormalCells() throws {
         let front = try XCTUnwrap(Polygon([Vector(-1, -1), [1, -1], [1, 1], [-1, 1]]))
         let back = front.inverted()

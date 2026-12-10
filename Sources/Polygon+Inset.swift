@@ -231,7 +231,11 @@ extension [Polygon] {
     }
 
     /// Inset along face normals
-    func insetFaces(by distance: Double, isCancelled: CancellationHandler) -> [Polygon] {
+    func insetFaces(
+        by distance: Double,
+        hasFoldedFaces: inout Bool,
+        isCancelled: CancellationHandler
+    ) -> [Polygon] {
         guard !isCancelled() else { return [] }
         let source = mergingVertices(withPrecision: epsilon, isCancelled: isCancelled)
         var vertexInfo = [Vector: (planes: [Plane], neighbors: Set<Vector>)]()
@@ -346,11 +350,15 @@ extension [Polygon] {
                     wasCancelled = true
                     return [Polygon]()
                 }
-                return polygon.insetPolygons(
+                let inset = polygon.insetPolygons(
                     using: positionCache,
                     by: distance,
                     isCancelled: isCancelled
                 )
+                if distance > 0, !isConvexSurface, !hasFoldedFaces {
+                    hasFoldedFaces = inset.contains { $0.plane.normal.dot(polygon.plane.normal) < 0 }
+                }
+                return inset
             }
             .removingCollapsedInsetSheets(by: distance, isCancelled: isCancelled)
         guard distance > 0, isConvexSurface else {
