@@ -762,7 +762,7 @@ public extension Mesh {
                         ))
                         index += 1
                     }
-                    polygons += .init(vertices, material: material)
+                    polygons += .init(vertices, material: material, isCancelled: isCancelled)
                 }
             default:
                 throw IOError("Unsupported SCNGeometryPrimitiveType: \(element.primitiveType.rawValue)")

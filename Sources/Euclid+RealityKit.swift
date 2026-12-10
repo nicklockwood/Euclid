@@ -796,7 +796,7 @@ private extension [Polygon] {
             }
             offset += Int(count)
             let material = materials.isEmpty ? nil : materials[index % materials.count]
-            return [Polygon](vertices, material: material)
+            return [Polygon](vertices, material: material) { false }
         }
     }
 }

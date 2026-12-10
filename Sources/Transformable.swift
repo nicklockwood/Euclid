@@ -201,7 +201,7 @@ private extension [Polygon] {
             // Scaling can amplify small deviations from the original face plane.
             if !vertices.allSatisfy(plane.intersects) {
                 repaired = true
-                result += .init(vertices, material: polygon.material)
+                result += .init(vertices, material: polygon.material) { false }
                 continue
             }
             result.append(Polygon(

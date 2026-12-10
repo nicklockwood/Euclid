@@ -137,9 +137,7 @@ public extension Mesh {
     }
 
     /// Creates a mesh from OBJ text, throwing `CancellationError` if the callback returns `true`.
-    init?(
-        objString: String, options: ImportOptions = .init(), isCancelled: CancellationHandler
-    ) throws {
+    init?(objString: String, options: ImportOptions = .init(), isCancelled: CancellationHandler) throws {
         var cancellationCountdown = cancellationCheckInterval
         try checkCancellation(isCancelled)
         var vertices = [Vertex]()
@@ -177,7 +175,7 @@ public extension Mesh {
 
         var mesh = try Mesh(faces.flatMap {
             try checkCancellation(isCancelled, countdown: &cancellationCountdown)
-            return [Polygon]($0.compactMap(lookup), material: nil)
+            return [Polygon]($0.compactMap(lookup), material: nil, isCancelled: isCancelled)
         })
         if options.repairWinding ?? false {
             mesh = mesh.withConsistentWinding(isCancelled: isCancelled)

@@ -206,7 +206,11 @@ public extension Mesh {
         var faces = [Polygon]()
         for _ in 0 ..< counts.faces {
             try checkCancellation(isCancelled, countdown: &cancellationCountdown)
-            guard let face = lines.readFace(with: vertices, materialLookup: materialLookup ?? { $0 }) else {
+            guard let face = lines.readFace(
+                with: vertices,
+                materialLookup: materialLookup ?? { $0 },
+                isCancelled: isCancelled
+            ) else {
                 return nil
             }
             faces += face
@@ -282,7 +286,8 @@ private extension StringLines {
 
     mutating func readFace(
         with vertices: [Vertex],
-        materialLookup: @Sendable (Color?) -> Mesh.Material?
+        materialLookup: @Sendable (Color?) -> Mesh.Material?,
+        isCancelled: CancellationHandler
     ) -> [Polygon]? {
         guard let parts = readParts(), let count = Int(parts[0]), count >= 0, count < parts.count else {
             return nil
@@ -309,6 +314,6 @@ private extension StringLines {
         default:
             return nil
         }
-        return .init(indices.map { vertices[$0] }, material: materialLookup(color))
+        return .init(indices.map { vertices[$0] }, material: materialLookup(color), isCancelled: isCancelled)
     }
 }

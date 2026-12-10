@@ -601,7 +601,7 @@ public extension Path {
         guard let vertices = faceVertices else {
             return []
         }
-        return [Polygon](vertices, material: material)
+        return [Polygon](vertices, material: material, isCancelled: isCancelled)
     }
 
     /// An array of vertices suitable for constructing a polygon from the path.

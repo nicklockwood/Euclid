@@ -296,7 +296,7 @@ public extension Polygon {
                 maxSides: .max,
                 material: material,
                 id: id
-            )
+            ) { false }
         }
         return [Polygon(
             unchecked: vertices,
@@ -561,7 +561,7 @@ extension [Polygon] {
         maxSides: Int = .max,
         material: Polygon.Material?,
         id: Int = 0,
-        isCancelled: CancellationHandler = { false }
+        isCancelled: CancellationHandler
     ) {
         guard !isCancelled() else {
             self = []

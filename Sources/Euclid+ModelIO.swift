@@ -366,7 +366,11 @@ private extension MDLMesh {
             func append(_ indices: ArraySlice<Int>) throws {
                 try checkCancellation(isCancelled, countdown: &cancellationCountdown)
                 let face = indices.map { vertices[$0] }
-                polygons += [Polygon](determinant < 0 ? Array(face.reversed()) : face, material: material)
+                polygons += [Polygon](
+                    determinant < 0 ? Array(face.reversed()) : face,
+                    material: material,
+                    isCancelled: isCancelled
+                )
             }
             switch submesh.geometryType {
             case .triangles, .quads:
