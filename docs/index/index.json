@@ -2395,6 +2395,16 @@
                 "type" : "method"
               },
               {
+                "path" : "\/documentation\/euclid\/path\/convexhull(of:normal:iscancelled:)-401vl",
+                "title" : "static func convexHull(of: some Collection<Vector>, normal: Vector?, isCancelled: CancellationHandler) -> Path?",
+                "type" : "method"
+              },
+              {
+                "path" : "\/documentation\/euclid\/path\/convexhull(of:normal:iscancelled:)-57b56",
+                "title" : "static func convexHull(of: some Collection<Vertex>, normal: Vector?, isCancelled: CancellationHandler) -> Path?",
+                "type" : "method"
+              },
+              {
                 "path" : "\/documentation\/euclid\/path\/difference(_:iscancelled:)",
                 "title" : "static func difference(some Collection<Path>, isCancelled: CancellationHandler) -> Path?",
                 "type" : "method"
@@ -5939,6 +5949,11 @@
                 "type" : "groupMarker"
               },
               {
+                "path" : "\/documentation\/euclid\/bounds\/isfinite",
+                "title" : "var isFinite: Bool",
+                "type" : "property"
+              },
+              {
                 "path" : "\/documentation\/euclid\/bounds\/undirectededges",
                 "title" : "var undirectedEdges: Set<LineSegment>",
                 "type" : "property"
@@ -7257,6 +7272,11 @@
                 "type" : "init"
               },
               {
+                "path" : "\/documentation\/euclid\/color\/init(hexstring:)",
+                "title" : "init?(hexString: String)",
+                "type" : "init"
+              },
+              {
                 "path" : "\/documentation\/euclid\/color\/init(hue:saturation:brightness:alpha:)",
                 "title" : "init(hue: Double, saturation: Double, brightness: Double, alpha: Double)",
                 "type" : "init"
@@ -7273,6 +7293,11 @@
               {
                 "path" : "\/documentation\/euclid\/color\/hue",
                 "title" : "var hue: Double",
+                "type" : "property"
+              },
+              {
+                "path" : "\/documentation\/euclid\/color\/isfinite",
+                "title" : "var isFinite: Bool",
                 "type" : "property"
               },
               {

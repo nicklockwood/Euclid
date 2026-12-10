@@ -106,9 +106,11 @@ jobs:
     runs-on: ubuntu-latest
     container: swift:6.0.3
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v6
       - name: Setup SwiftWasm
-        id: setup-swiftwasm
-        uses: swiftwasm/setup-swiftwasm@v2
+        run: |
+          swift sdk install \
+            https://github.com/swiftwasm/swift/releases/download/swift-wasm-6.0.3-RELEASE/swift-wasm-6.0.3-RELEASE-wasm32-unknown-wasi.artifactbundle.zip \
+            --checksum 31d3585b06dd92de390bacc18527801480163188cd7473f492956b5e213a8618
       - name: Build Tests
-        run: swift build --build-tests --swift-sdk ${{ steps.setup-swiftwasm.outputs['swift-sdk-id'] }}
+        run: swift build --build-tests --swift-sdk 6.0.3-RELEASE-wasm32-unknown-wasi

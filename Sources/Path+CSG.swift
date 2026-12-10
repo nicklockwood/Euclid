@@ -122,7 +122,10 @@ public extension Path {
     }
 
     /// Returns the planar convex hull of a collection of points.
-    /// - Parameter normal: An optional direction to use for the hull's winding.
+    /// - Parameters:
+    ///   - points: Points with finite, coplanar positions.
+    ///   - normal: An optional direction to use for the hull's winding.
+    ///   - isCancelled: Callback used to cancel the operation.
     /// - Returns: A closed path, a segment or point for degenerate inputs, or `nil` for invalid inputs.
     ///   Empty inputs and cancellation return an empty path.
     @_disfavoredOverload

@@ -1,5 +1,15 @@
 # Change Log
 
+## [0.10.12](https://github.com/nicklockwood/Euclid/releases/tag/0.10.12) (2026-12-10)
+
+- Added planar `Path.convexHull()` overloads for points and vertices
+- Added `Color.init(hexString:)` for RGB and RGBA hex strings
+- Added `isFinite` properties to `Color` and `Bounds`
+- Removed stray contours from mesh intersections and preserved separate contours when clipping paths
+- Improved mesh inset performance and fixed artifacts around nearly parallel and folded faces
+- Fixed skewed lofts between compound profiles with uneven sampling
+- Improved cancellation during polygon construction and mesh import
+
 ## [0.10.11](https://github.com/nicklockwood/Euclid/releases/tag/0.10.11) (2026-12-08)
 
 - Fixed short edges on separate contours interfering with path joins
