@@ -2027,6 +2027,7 @@ private extension Mesh {
             }
         }
         var polygons: [Polygon]
+        var matchedRadialContours = false
         if canBuildMappedSides, let boundaryEdgeVertices = firstBoundaryEdgeVertices {
             polygons = []
             let boundarySourceEdgeIndices = boundaryEdgeVertices.map { v0, v1 -> Int? in
@@ -2245,7 +2246,9 @@ private extension Mesh {
             polygons = polygons.withVertexNormalsFacingPlane()
         } else {
             polygons = []
-            for subshapes in boundarySubshapes {
+            let matched = RadialLoftContour.match(boundarySubshapes, in: shapes, isCancelled: isCancelled)
+            matchedRadialContours = matched != nil
+            for subshapes in matched ?? boundarySubshapes {
                 var sidePolygons = [Polygon]()
                 var uvx0 = contourOffsets?.first ?? 0
                 let uvstep = Double(1) / Double(max(1, subshapes.count - 1))
@@ -2261,6 +2264,7 @@ private extension Mesh {
                         loft(
                             unchecked: previous, shape,
                             curvestart: curvestart, curveend: curveend, isFlatJoin: isFlatJoin,
+                            matchByIndex: matchedRadialContours,
                             uvstart: uvx0, uvend: uvx1,
                             material: material,
                             into: &sidePolygons,
@@ -2315,11 +2319,23 @@ private extension Mesh {
                 lockedCapPolygons.formUnion(lastCapPolygons)
             }
         }
-        if collapsedSection != nil || preserveProfileVertices, first?.isClosed == true {
+        if collapsedSection != nil || preserveProfileVertices || matchedRadialContours, first?.isClosed == true {
             polygons = polygons.insertingEdgeVertices(
                 with: polygons.holeEdges(isCancelled: isCancelled),
                 isCancelled: isCancelled
             )
+            if matchedRadialContours {
+                // A point projected onto a cap edge can round differently from
+                // the same point on the side wall.
+                let openEdges = polygons.holeEdges(isCancelled: isCancelled)
+                if !openEdges.isEmpty, !isCancelled() {
+                    polygons = polygons.mergingVertices(
+                        Set(openEdges.flatMap { [$0.start, $0.end] }),
+                        withPrecision: epsilon,
+                        isCancelled: isCancelled
+                    )
+                }
+            }
         }
         polygons = polygons.withConsistentWinding(
             isLocked: { lockedCapPolygons.contains($0) },
@@ -2596,6 +2612,7 @@ private extension Mesh {
         unchecked p0: Path, _ p1: Path,
         curvestart: Bool, curveend: Bool,
         isFlatJoin: Bool,
+        matchByIndex: Bool = false,
         uvstart: Double, uvend: Double,
         material: Material?,
         into polygons: inout [Polygon],
@@ -2708,7 +2725,7 @@ private extension Mesh {
             }
             return
         }
-        let shouldAlignClosedRings = closed0 && closed1 && abs(n0.dot(n1)) > 1 - epsilon
+        let shouldAlignClosedRings = !matchByIndex && closed0 && closed1 && abs(n0.dot(n1)) > 1 - epsilon
         if e0.count == e1.count, !shouldAlignClosedRings {
             for j in stride(from: 0, to: e0.count, by: 2) {
                 addFace(e0[j], e0[j + 1], e1[j + 1], e1[j])
@@ -2848,6 +2865,131 @@ private extension Mesh {
         return isCancelled() ? [] : indexesAndOffsets.map { index, offset in
             meshes[index].translated(by: offset)
         }
+    }
+}
+
+/// A closed contour that intersects each ray from its section center exactly once.
+private struct RadialLoftContour {
+    private struct Sample {
+        let point: PathPoint
+        let offset: Vector
+        let angle: Double
+    }
+
+    private let path: Path
+    private let samples: [Sample]
+    private let isClockwise: Bool
+
+    // Boolean tessellation can subdivide a straight edge differently on either side of the profile.
+    private var cornerAngles: [Double] {
+        samples.indices.compactMap { index in
+            let previous = samples[(index + samples.count - 1) % samples.count].point
+            let current = samples[index]
+            let next = samples[(index + 1) % samples.count].point
+            guard let edge = LineSegment(start: previous.position, end: next.position),
+                  edge.intersects(current.point.position, includingEndpoints: false, distanceTolerance: 4 * epsilon)
+            else { return current.angle }
+            let t = (current.point.position - edge.start).dot(edge.direction) / edge.length
+            let interpolated = previous.lerp(next, t)
+            return current.point.color.isApproximatelyEqual(to: interpolated.color) &&
+                current.point.texcoord.isApproximatelyEqual(to: interpolated.texcoord) ? nil : current.angle
+        }
+    }
+
+    private init?(_ path: Path, center: Vector, normal: Vector, xAxis: Vector, yAxis: Vector) {
+        guard path.isClosed, path.points.count > 3 else { return nil }
+        self.path = path
+        let isClockwise = path.faceNormal.dot(normal) < 0
+        self.isClockwise = isClockwise
+        let points = path.points.dropLast()
+        let samples = (isClockwise ? Array(points.reversed()) : Array(points)).map { point in
+            let offset = point.position - center
+            let angle = atan2(offset.dot(yAxis), offset.dot(xAxis))
+            let wrapped = abs(angle) < epsilon ? 0 : angle < 0 ? angle + 2 * .pi : angle
+            return Sample(point: point, offset: offset, angle: wrapped)
+        }
+        let successors = samples.dropFirst() + samples.prefix(1)
+        // Positive turns and one wrap ensure there is only one boundary point per ray.
+        guard zip(samples, successors).allSatisfy({ $0.offset.cross($1.offset).dot(normal) > 0 }),
+              zip(samples, successors).filter({ $0.angle > $1.angle }).count == 1,
+              let start = samples.indices.min(by: { samples[$0].angle < samples[$1].angle })
+        else { return nil }
+        let ordered = Array(samples[start...] + samples[..<start])
+        guard zip(ordered, ordered.dropFirst()).allSatisfy({ $1.angle - $0.angle > 2 * epsilon }),
+              ordered[0].angle + 2 * .pi - ordered[ordered.count - 1].angle > 2 * epsilon
+        else { return nil }
+        self.samples = ordered
+    }
+
+    private func sampled(at angles: [Double], normal: Vector, xAxis: Vector, yAxis: Vector) -> Path? {
+        var index = 0
+        var points = angles.map { angle in
+            while index < samples.count, samples[index].angle < angle - epsilon {
+                index += 1
+            }
+            let next = samples[index % samples.count]
+            if abs(next.angle - angle) <= epsilon {
+                return next.point
+            }
+            let previous = index == 0 ? samples[samples.count - 1] : samples[index - 1]
+            let ray = xAxis * cos(angle) + yAxis * sin(angle)
+            let a = previous.offset.cross(ray).dot(normal)
+            let b = next.offset.cross(ray).dot(normal)
+            return previous.point.lerp(next.point, max(0, min(1, a / (a - b))))
+        }
+        guard let first = points.first else { return nil }
+        points.append(first)
+        if isClockwise { points.reverse() }
+        let result = Path(points, windingRule: path.windingRule)
+        return result.isClosed && result.subpaths.count == 1 && result.points.count == points.count ? result : nil
+    }
+
+    /// Share the angular breakpoints of both sections. Splitting the existing contour edges
+    /// keeps the profiles intact and avoids pairing edges based on Boolean tessellation density.
+    static func match(_ subshapes: [[Path]], in sections: [Path], isCancelled: CancellationHandler) -> [[Path]]? {
+        guard sections.count == 2, subshapes.count > 1,
+              subshapes.allSatisfy({ $0.count == sections.count }),
+              subshapes.contains(where: { $0[0].points.count != $0[1].points.count }),
+              let normal = sections[0].plane?.normal,
+              let endPlane = sections[1].plane, normal.cross(endPlane.normal).isZero,
+              let startPoint = sections[0].points.first, !endPlane.intersects(startPoint.position)
+        else { return nil }
+        let xAxis = normal.cross(abs(normal.x) < 0.9 ? .unitX : .unitY).normalized()
+        let yAxis = normal.cross(xAxis)
+        // Weight the boundary center by edge length so extra vertices and rotation
+        // do not change the center shared by the outer wall and its holes.
+        let centers = sections.map { section in
+            var weightedCenter = Vector.zero
+            var perimeter = 0.0
+            for edge in section.orderedEdges {
+                let length = edge.length
+                weightedCenter += edge.start.lerp(edge.end, 0.5) * length
+                perimeter += length
+            }
+            return weightedCenter / perimeter
+        }
+        var contours = [[Self]]()
+        for subshape in subshapes {
+            guard !isCancelled() else { return nil }
+            let pair = zip(subshape, centers).compactMap {
+                Self($0, center: $1, normal: normal, xAxis: xAxis, yAxis: yAxis)
+            }
+            guard pair.count == sections.count else { return nil }
+            contours.append(pair)
+        }
+        let angles = contours.flatMap { $0.flatMap(\.cornerAngles) }.sorted()
+        var uniqueAngles = [Double]()
+        for angle in angles where uniqueAngles.last.map({ angle - $0 > epsilon }) ?? true {
+            uniqueAngles.append(angle)
+        }
+        var result = [[Path]]()
+        for pair in contours {
+            guard !isCancelled() else { return nil }
+            let paths = pair.compactMap { $0.sampled(at: uniqueAngles, normal: normal, xAxis: xAxis, yAxis: yAxis) }
+            guard paths.count == sections.count else { return nil }
+            result.append(paths)
+        }
+        return result
     }
 }
 

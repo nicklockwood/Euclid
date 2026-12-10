@@ -450,6 +450,37 @@ final class MeshLoftTests: XCTestCase {
         }
     }
 
+    func testLoftOfUnevenCompoundProfilesPreservesSymmetry() throws {
+        let lowerOutline = Path([
+            .point(-4, -4), .point(4, -4), .point(4, -3), .point(4, -2), .point(4, -1),
+            .point(4, 4), .point(2, 4), .point(2, 6), .point(-2, 6), .point(-2, 4),
+            .point(-4, 4), .point(-4, -4),
+        ])
+        let upperOutline = Path([
+            .point(-6, -6), .point(6, -6), .point(6, 6), .point(-6, 6),
+            .point(-6, 3), .point(-6, 1), .point(-6, -6),
+        ])
+        let lowerHole = Path([
+            .point(-3, -3), .point(3, -3), .point(3, 3), .point(1, 3), .point(1, 5),
+            .point(-1, 5), .point(-1, 3), .point(-3, 3), .point(-3, -3),
+        ])
+        let lower = Path(subpaths: [lowerOutline, lowerHole.inverted()])
+        let upper = Path(subpaths: [upperOutline, Path.square(size: 10).inverted()]).translated(by: [0, 0, 10])
+        let midplane = try XCTUnwrap(Plane(normal: .unitZ, w: 5))
+        for rotation in [Rotation.identity, .roll(.radians(0.3))] {
+            let mesh = Mesh.loft([lower.rotated(by: rotation), upper.rotated(by: rotation)])
+            XCTAssertTrue(mesh.polygons.areWatertight, "Loft rotated by \(rotation.angle)")
+
+            let section = mesh.intersection(with: midplane).rotated(by: -rotation)
+            XCTAssertEqual(section.subpaths.count, 2)
+            let edges = section.subpaths.flatMap(\.orderedEdges)
+            for point in section.points {
+                let reflected = point.position.scaled(by: [-1, 1, 1])
+                XCTAssertLessThan(edges.map { reflected.distance(from: $0) }.min() ?? .infinity, 1e-5)
+            }
+        }
+    }
+
     func testLoftCircleToClosedPath() {
         let shapes = [
             Path.circle(),
