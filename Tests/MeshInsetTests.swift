@@ -370,6 +370,19 @@ final class MeshInsetTests: XCTestCase {
         }
     }
 
+    func testRemovesCollapsedInsetSheetsAcrossNormalCells() throws {
+        let front = try XCTUnwrap(Polygon([Vector(-1, -1), [1, -1], [1, 1], [-1, 1]]))
+        let back = front.inverted()
+            .rotated(by: .yaw(.radians(planeEpsilon / 2)))
+            .translated(by: .unitZ * 0.01)
+        let other = front.translated(by: .unitZ)
+
+        XCTAssertEqual(
+            [front, other, back].removingCollapsedInsetSheets(by: 0.05, isCancelled: { false }),
+            [other]
+        )
+    }
+
     func testInsetConeDoesNotTurnTipInsideOut() {
         let cone = Mesh.cone()
         let mesh = cone.inset(by: 0.1)
