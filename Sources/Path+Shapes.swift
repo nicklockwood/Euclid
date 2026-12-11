@@ -250,122 +250,24 @@ public extension Path {
     ///   - points: The control points for the curve.
     ///   - detail: The number of line segments used to approximate curved sections.
     static func curve(_ points: [PathPoint], detail: Int = 4) -> Path {
-        enum ArcRange {
-            case lhs, rhs, all
-        }
-
-        func arc(
-            _ p0: PathPoint,
-            _ p1: PathPoint,
-            _ p2: PathPoint,
-            _ detail: Int,
-            _ range: ArcRange = .all
-        ) -> [PathPoint] {
-            let detail = detail + 1
-            assert(detail >= 2)
-            let steps: [Double]
-            switch range {
-            case .all:
-                // excludes start and end points
-                steps = (1 ..< detail).map { Double($0) / Double(detail) }
-            case .lhs:
-                // includes start and end point
-                let range = 0 ..< Int(ceil(Double(detail) / 2))
-                steps = range.map { Double($0) / Double(detail) } + [0.5]
-            case .rhs:
-                // excludes end point
-                let range = detail / 2 + 1 ..< detail
-                steps = [0.5] + range.map { Double($0) / Double(detail) }
-            }
-
-            return steps.map {
-                var texcoord: Vector?
-                if let t0 = p0.texcoord, let t1 = p1.texcoord, let t2 = p2.texcoord {
-                    texcoord = [
-                        quadraticBezier(t0.x, t1.x, t2.x, $0),
-                        quadraticBezier(t0.y, t1.y, t2.y, $0),
-                        quadraticBezier(t0.z, t1.z, t2.z, $0),
-                    ]
-                }
-                var color: Color?
-                if p0.color != nil || p1.color != nil || p2.color != nil {
-                    color = [
-                        p0.color ?? .white,
-                        p1.color ?? .white,
-                        p2.color ?? .white,
-                    ].lerp($0)
-                }
-                return .curve(
-                    quadraticBezier(p0.position.x, p1.position.x, p2.position.x, $0),
-                    quadraticBezier(p0.position.y, p1.position.y, p2.position.y, $0),
-                    quadraticBezier(p0.position.z, p1.position.z, p2.position.z, $0),
-                    texcoord: texcoord,
-                    color: color
-                )
-            }
-        }
-
         let points = removingRepeatedClosedPrefixTail(from: sanitizePoints(points))
-        guard detail > 0, points.count > 2 else {
-            return Path(unchecked: points, plane: nil)
-        }
-        var result = [PathPoint]()
-        let count = points.count
+        return sampleCurve(points, hasDetail: detail > 0) { _ in detail }
+    }
+
+    /// Creates a quadratic Bézier spline with a detail level for each control point.
+    /// - Parameters:
+    ///   - points: The control points and endpoints of the spline.
+    ///   - detailAt: The detail to use for a curved path section at the specified point index.
+    static func curve(_ points: [PathPoint], detailAt: (Int) -> Int) -> Path {
+        let indexedPoints = sanitizePoints(points.enumerated().map { (index: $0, point: $1) }, point: \.point)
+        let points = removingRepeatedClosedPrefixTail(from: indexedPoints.map(\.point))
         let isClosed = pointsAreClosed(unchecked: points)
-        let start = isClosed ? 0 : 1, end = count - 1
-        var (p0, p1) = isClosed ? (points[count - 2], points[0]) : (points[0], points[1])
-        if !isClosed {
-            if p0.isCurved, count >= 3 {
-                let pe = extrapolate(points[2], p1, p0)
-                if p1.isCurved {
-                    result += arc(pe.lerp(p0, 0.5), p0, p0.lerp(p1, 0.5), detail, .rhs)
-                } else {
-                    result += arc(pe, p0, p1, detail, .rhs)
-                }
-            } else {
-                result.append(p0)
-            }
+        let indices = isClosed ? points.indices.dropLast() : points.indices[...]
+        let details = indices.map { index -> Int in
+            guard points[index].isCurved else { return 0 }
+            return detailAt(indexedPoints[index].index)
         }
-        for i in start ..< end {
-            let p2 = points[(i + 1) % count]
-            switch (p0.isCurved, p1.isCurved, p2.isCurved) {
-            case (false, true, false):
-                result += arc(p0, p1, p2, detail + 1)
-            case (true, true, true):
-                let p0p1 = p0.lerp(p1, 0.5)
-                result.append(p0p1)
-                result += arc(p0p1, p1, p1.lerp(p2, 0.5), detail)
-            case (true, true, false):
-                let p0p1 = p0.lerp(p1, 0.5)
-                result.append(p0p1)
-                result += arc(p0p1, p1, p2, detail)
-            case (false, true, true):
-                result += arc(p0, p1, p1.lerp(p2, 0.5), detail)
-            case (_, false, _):
-                result.append(p1)
-            }
-            p0 = p1
-            p1 = p2
-        }
-        if !isClosed {
-            let p2 = points.last!
-            if p2.isCurved, count >= 3 {
-                p1 = p0
-                let pe = extrapolate(points[count - 3], p1, p2)
-                if p1.isCurved {
-                    result += arc(p1.lerp(p2, 0.5), p2, p2.lerp(pe, 0.5), detail, .lhs)
-                } else {
-                    result += arc(p1, p2, pe, detail, .lhs).dropFirst()
-                }
-            } else {
-                result.append(p2)
-            }
-        } else {
-            result.append(result[0])
-        }
-        let path = Path(result)
-        assert(path.isClosed == isClosed)
-        return path
+        return sampleCurve(points, hasDetail: details.contains { $0 > 0 }) { details[$0] }
     }
 
     /// Alignment mode to use when extruding along a path.
@@ -1355,5 +1257,138 @@ extension Path {
             })
         }
         return (contours, contourOffsets, samples.map { $0.distance / axisLength })
+    }
+}
+
+private extension Path {
+    /// Samples a quadratic Bézier spline from sanitized control points.
+    /// - Parameters:
+    ///   - points: The sanitized points, including the closing duplicate for a closed path.
+    ///   - hasDetail: Whether to sample the spline. When false, returns the control polygon
+    ///     without inserting midpoints between adjacent curved points.
+    ///   - detailAt: The sampling detail at an index in `points`. Nonpositive detail
+    ///     keeps that control point in the sampled path.
+    static func sampleCurve(_ points: [PathPoint],  hasDetail: Bool, detailAt: (Int) -> Int) -> Path {
+        guard hasDetail, points.count > 2 else {
+            return Path(unchecked: points, plane: nil)
+        }
+        enum ArcRange {
+            case lhs, rhs, all
+        }
+
+        func arc(
+            _ p0: PathPoint,
+            _ p1: PathPoint,
+            _ p2: PathPoint,
+            _ detail: Int,
+            _ range: ArcRange = .all
+        ) -> [PathPoint] {
+            guard detail > 0 else {
+                return range == .lhs ? [p0, p1] : [p1]
+            }
+            let detail = detail + 1
+            assert(detail >= 2)
+            let steps: [Double]
+            switch range {
+            case .all:
+                // excludes start and end points
+                steps = (1 ..< detail).map { Double($0) / Double(detail) }
+            case .lhs:
+                // includes start and end point
+                let range = 0 ..< Int(ceil(Double(detail) / 2))
+                steps = range.map { Double($0) / Double(detail) } + [0.5]
+            case .rhs:
+                // excludes end point
+                let range = detail / 2 + 1 ..< detail
+                steps = [0.5] + range.map { Double($0) / Double(detail) }
+            }
+
+            return steps.map {
+                var texcoord: Vector?
+                if let t0 = p0.texcoord, let t1 = p1.texcoord, let t2 = p2.texcoord {
+                    texcoord = [
+                        quadraticBezier(t0.x, t1.x, t2.x, $0),
+                        quadraticBezier(t0.y, t1.y, t2.y, $0),
+                        quadraticBezier(t0.z, t1.z, t2.z, $0),
+                    ]
+                }
+                var color: Color?
+                if p0.color != nil || p1.color != nil || p2.color != nil {
+                    color = [
+                        p0.color ?? .white,
+                        p1.color ?? .white,
+                        p2.color ?? .white,
+                    ].lerp($0)
+                }
+                return .curve(
+                    quadraticBezier(p0.position.x, p1.position.x, p2.position.x, $0),
+                    quadraticBezier(p0.position.y, p1.position.y, p2.position.y, $0),
+                    quadraticBezier(p0.position.z, p1.position.z, p2.position.z, $0),
+                    texcoord: texcoord,
+                    color: color
+                )
+            }
+        }
+
+        var result = [PathPoint]()
+        let count = points.count
+        let isClosed = pointsAreClosed(unchecked: points)
+        let start = isClosed ? 0 : 1, end = count - 1
+        var (p0, p1) = isClosed ? (points[count - 2], points[0]) : (points[0], points[1])
+        if !isClosed {
+            if p0.isCurved, count >= 3 {
+                let detail = detailAt(0)
+                let pe = extrapolate(points[2], p1, p0)
+                if p1.isCurved {
+                    result += arc(pe.lerp(p0, 0.5), p0, p0.lerp(p1, 0.5), detail, .rhs)
+                } else {
+                    result += arc(pe, p0, p1, detail, .rhs)
+                }
+            } else {
+                result.append(p0)
+            }
+        }
+        for i in start ..< end {
+            let p2 = points[(i + 1) % count]
+            let detail = detailAt(i)
+            switch (p0.isCurved, p1.isCurved, p2.isCurved) {
+            case (false, true, false):
+                result += arc(p0, p1, p2, detail > 0 ? detail + 1 : 0)
+            case (true, true, true):
+                let p0p1 = p0.lerp(p1, 0.5)
+                result.append(p0p1)
+                result += arc(p0p1, p1, p1.lerp(p2, 0.5), detail)
+            case (true, true, false):
+                let p0p1 = p0.lerp(p1, 0.5)
+                result.append(p0p1)
+                result += arc(p0p1, p1, p2, detail)
+            case (false, true, true):
+                result += arc(p0, p1, p1.lerp(p2, 0.5), detail)
+            case (_, false, _):
+                result.append(p1)
+            }
+            p0 = p1
+            p1 = p2
+        }
+        if !isClosed {
+            let p2 = points.last!
+            if p2.isCurved, count >= 3 {
+                let detail = detailAt(count - 1)
+                p1 = p0
+                let pe = extrapolate(points[count - 3], p1, p2)
+                if p1.isCurved {
+                    result += arc(p1.lerp(p2, 0.5), p2, p2.lerp(pe, 0.5), detail, .lhs)
+                } else {
+                    result += arc(p1, p2, pe, detail, .lhs).dropFirst()
+                }
+            } else {
+                result.append(p2)
+            }
+        } else {
+            result.append(result[0])
+        }
+        let path = Path(result)
+        assert(path.isClosed == isClosed)
+        return path
     }
 }

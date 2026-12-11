@@ -98,6 +98,38 @@ final class PathShapeTests: XCTestCase {
 
     // MARK: Curve
 
+    func testCurveDetailOverridesPreserveSharedMidpoint() throws {
+        let points: [PathPoint] = [.point(0, 0), .curve(1, 2), .curve(3, -2), .point(4, 0)]
+        let regular = Path.curve(points, detail: 2).points
+        let detailed = Path.curve(points) { $0 == 1 ? 8 : 2 }.points
+        let midpoint = Vector(2, 0)
+        let regularJoin = try XCTUnwrap(regular.firstIndex { $0.position == midpoint })
+        let detailedJoin = try XCTUnwrap(detailed.firstIndex { $0.position == midpoint })
+
+        XCTAssertGreaterThan(detailedJoin, regularJoin)
+        XCTAssertEqual(detailed[detailedJoin...], regular[regularJoin...])
+    }
+
+    func testCurveDetailOverridesUseOriginalIndicesAfterSanitizing() {
+        let points: [PathPoint] = [.point(0, 0), .point(0, 0), .curve(1, 2), .point(2, 0)]
+        XCTAssertEqual(
+            Path.curve(points) { $0 == 2 ? 8 : 0 },
+            Path.curve(points, detail: 8)
+        )
+    }
+
+    func testClosedCurveDetailUsesOpeningPoint() {
+        let points: [PathPoint] = [.curve(0, 0), .curve(2, 0), .curve(2, 2), .curve(0, 2), .curve(0, 0)]
+        XCTAssertEqual(Path.curve(points) { $0 == 4 ? 8 : 0 }.points, points)
+    }
+
+    func testZeroCurveDetailUsesControlPolygon() {
+        let points: [PathPoint] = [.point(0, 0), .curve(1, 2), .point(2, 0), .curve(3, -2), .point(4, 0)]
+        let detailed = Path.curve(points) { $0 == 1 ? 0 : 4 }
+        XCTAssertEqual(detailed.points, Array(points.prefix(2)) + Path.curve(Array(points.suffix(3))).points)
+        XCTAssertEqual(Path.curve(points) { _ in 0 }.points, points)
+    }
+
     func testCurveWithSinglePoint() {
         let points: [PathPoint] = [
             .point(0, 0),
