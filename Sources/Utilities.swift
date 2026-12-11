@@ -1184,31 +1184,40 @@ extension Collection<PathPoint> {
 /// Sanitize a set of path points by removing duplicates and invalid points
 /// Should be safe to use on sets of points representing a compound path (with subpaths)
 func sanitizePoints(_ points: some Collection<PathPoint>) -> [PathPoint] {
-    var result = [PathPoint]()
+    sanitizePoints(points, point: \.self)
+}
+
+/// Sanitizes path points through a key path while preserving the other fields of retained elements.
+func sanitizePoints<Element>(
+    _ points: some Collection<Element>,
+    point: WritableKeyPath<Element, PathPoint>
+) -> [Element] {
+    var result = [Element]()
     // Remove duplicate points
     // TODO: In future, compound paths may support duplicate points
-    for point in points {
-        if let last = result.last, point.position == last.position {
-            if !point.isCurved, last.isCurved {
-                result[result.count - 1].isCurved = false
+    for element in points {
+        let value = element[keyPath: point]
+        if let last = result.last?[keyPath: point], value.position == last.position {
+            if !value.isCurved, last.isCurved {
+                result[result.count - 1][keyPath: point].isCurved = false
             }
         } else {
-            result.append(point)
+            result.append(element)
         }
     }
     // Remove invalid points
     var pointsWereRemoved = false
-    let isClosed = pointsAreClosed(unchecked: result)
-    if result.count > (isClosed ? 3 : 2), let a = result.first?.position {
-        var ab = result[1].position - a
+    let isClosed = result.last?[keyPath: point].position == result.first?[keyPath: point].position
+    if result.count > (isClosed ? 3 : 2), let a = result.first?[keyPath: point].position {
+        var ab = result[1][keyPath: point].position - a
         var i = 1
         while i < result.count - 1 {
-            let bc = result[i + 1].position - result[i].position
+            let bc = result[i + 1][keyPath: point].position - result[i][keyPath: point].position
             if ab.cross(bc).isZero, ab.dot(bc) < epsilon {
                 // center point makes path degenerate - remove it
                 result.remove(at: i)
                 pointsWereRemoved = true
-                ab = result[i].position - result[i - 1].position
+                ab = result[i][keyPath: point].position - result[i - 1][keyPath: point].position
                 continue
             }
             i += 1
@@ -1217,15 +1226,15 @@ func sanitizePoints(_ points: some Collection<PathPoint>) -> [PathPoint] {
     }
     if pointsWereRemoved {
         // Removing points may result in neighboring duplicates
-        return sanitizePoints(result)
+        return sanitizePoints(result, point: point)
     }
     // Ensure closed path start and end match
     if isClosed {
         if result.count == 2 {
             return [result[0]]
         }
-        if result.first != result.last {
-            result[0] = result.last!
+        if let last = result.last?[keyPath: point], result[0][keyPath: point] != last {
+            result[0][keyPath: point] = last
         }
     }
     return result
