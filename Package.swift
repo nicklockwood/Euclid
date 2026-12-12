@@ -17,7 +17,10 @@ let package = Package(
     targets: [
         .target(
             name: "Euclid",
-            path: "Sources"
+            path: "Sources",
+            swiftSettings: [
+                .unsafeFlags(["-O"], .when(configuration: .debug)),
+            ]
         ),
         .testTarget(
             name: "EuclidTests",
