@@ -193,6 +193,6 @@ extension Line {
     }
 
     func isParallel(to plane: Plane) -> Bool {
-        direction.dot(plane.normal) < planeEpsilon
+        abs(direction.dot(plane.normal)) < planeEpsilon
     }
 }

@@ -218,4 +218,28 @@ final class LineTests: XCTestCase {
         XCTAssertEqual(l1, l2)
         XCTAssert(Set([l1]).contains(l2))
     }
+
+    // MARK: Plane comparison
+
+    func testLineCrossingPlaneWithNegativeDirectionDotNormalSpans() {
+        // A line that crosses the xy plane but whose direction points away from
+        // the plane normal (negative dot product) must still be classified as
+        // spanning, not parallel/front/back.
+        let plane = Plane.xy
+        let line = Line(origin: Vector(0, 0, 4), direction: Vector(2, 0, -1))!
+        XCTAssertFalse(line.isParallel(to: plane))
+        XCTAssertEqual(line.compare(with: plane), .spanning)
+        XCTAssertEqual(line.signedDistance(from: plane), 0)
+    }
+
+    func testLineParallelToPlaneIsDetectedRegardlessOfDirectionSign() {
+        let plane = Plane.xy
+        // Both orientations of an in-plane direction are parallel to the plane.
+        let forward = Line(origin: Vector(0, 0, 3), direction: Vector(1, 0, 0))!
+        let backward = Line(origin: Vector(0, 0, 3), direction: Vector(-1, 0, 0))!
+        XCTAssertTrue(forward.isParallel(to: plane))
+        XCTAssertTrue(backward.isParallel(to: plane))
+        XCTAssertEqual(forward.compare(with: plane), .front)
+        XCTAssertEqual(backward.compare(with: plane), .front)
+    }
 }
