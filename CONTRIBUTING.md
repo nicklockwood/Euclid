@@ -20,9 +20,9 @@ Types of PR:
 
 * Documentation fixes - if you've found a typo, or incorrect comment, either in the README or a code comment, feel free to create a PR directly against the **main** branch.
 
-* Minor code fixes - a typo in a method name or a trivial bug fix should be made against the **develop** branch.
+* Minor code fixes - a typo in a method name or a trivial bug fix should be made against the **main** branch.
 
-* Major code changes - significant refactors or new functionality should usually be raised as an issue first to avoid wasted effort on a PR that's unlikely to land. This is mainly for your own sake, not ours, so if you prefer to make suggestions in code form then that's fine too. As with fixes, PRs should be made against the **develop** branch.
+* Major code changes - significant refactors or new functionality should usually be raised as an issue first to avoid wasted effort on a PR that's unlikely to land. This is mainly for your own sake, not ours, so if you prefer to make suggestions in code form then that's fine too. As with fixes, PRs should be made against the **main** branch.
 
 ## Copyright and Licensing
 
