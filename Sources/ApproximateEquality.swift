@@ -146,8 +146,10 @@ extension Optional: ApproximateEquality where Wrapped: ApproximateEquality {
         switch (self, other) {
         case let (lhs?, rhs?):
             lhs.isApproximatelyEqual(to: rhs, absoluteTolerance: absoluteTolerance)
-        case (nil, _), (_, nil):
-            other == nil
+        case (nil, nil):
+            true
+        default:
+            false
         }
     }
 }

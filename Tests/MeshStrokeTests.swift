@@ -33,6 +33,16 @@ final class MeshStrokeTests: XCTestCase {
         XCTAssertEqual(mesh.polygons.count, 12)
     }
 
+    func testStrokeReusedContoursPreserveVertexColors() {
+        let path = Path(subpaths: [
+            .square(),
+            .square(color: .red).translated(by: [2, 0]),
+        ])
+        let vertices = Mesh.stroke(path, detail: 5).polygons.flatMap(\.vertices)
+        XCTAssertEqual(Set(vertices.filter { $0.position.x < 1 }.map(\.color)), [.white])
+        XCTAssertEqual(Set(vertices.filter { $0.position.x > 1 }.map(\.color)), [.red])
+    }
+
     func testStrokePathWithCollinearPoints() {
         let path = Path([
             .point(0, 0),
