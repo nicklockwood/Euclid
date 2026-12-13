@@ -32,11 +32,34 @@
 /// The anchor for horizontal lines and the vertical position of a text block.
 public struct TextAlignment: Hashable, Sendable {
     public enum Horizontal: String, CaseIterable, Sendable {
-        case left, center, right
+        case left, center, right, leading, trailing
+
+        /// Returns the position of the line origin for the measured advance and available width.
+        /// Use a width of zero to anchor the text at the origin.
+        public func offset(for advance: Double, availableWidth: Double = 0, rightToLeft: Bool = false) -> Double {
+            let space = availableWidth - advance
+            return switch self {
+            case .left: 0
+            case .center: space / 2
+            case .right: space
+            case .leading: rightToLeft ? space : 0
+            case .trailing: rightToLeft ? 0 : space
+            }
+        }
     }
 
     public enum Vertical: String, CaseIterable, Sendable {
         case baseline, top, center, bottom
+
+        /// Returns the baseline offset for the given glyph bounds relative to that baseline.
+        public func offset(minY: Double, maxY: Double) -> Double {
+            switch self {
+            case .baseline: 0
+            case .top: -maxY
+            case .center: -(minY + maxY) / 2
+            case .bottom: -minY
+            }
+        }
     }
 
     public var horizontal: Horizontal
@@ -52,6 +75,12 @@ public struct TextAlignment: Hashable, Sendable {
 
 import CoreText
 import Foundation
+
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
 
 public extension Path {
     /// Creates an array of glyph contours from a string and font you provide.
@@ -440,6 +469,11 @@ private struct TextGuide {
     }
 }
 
+// Unicode bidi classes for the first strong character rule, including isolate boundaries.
+private let paragraphDirectionCharacters = try! NSRegularExpression(
+    pattern: #"(\p{Bidi_Class=L})|[\p{Bidi_Class=R}\p{Bidi_Class=AL}\u2066-\u2069]"#
+)
+
 private extension NSAttributedString {
     /// Creates a new attributed string using text in the font you provide.
     convenience init(string: String, font: CTFont?, color: Color? = nil) {
@@ -447,6 +481,43 @@ private extension NSAttributedString {
         var attributes: [NSAttributedString.Key: Any] = [.font: font]
         attributes[.foregroundColor] = color.map(OSColor.init)
         self.init(string: string, attributes: attributes)
+    }
+
+    /// Resolves the paragraph's base direction, skipping strong characters inside bidi isolates.
+    func isRightToLeft(in paragraph: NSRange, text: NSString) -> Bool {
+        if let style = attribute(.paragraphStyle, at: paragraph.location, effectiveRange: nil) {
+            if let style = style as? NSParagraphStyle {
+                if style.baseWritingDirection != .natural {
+                    return style.baseWritingDirection == .rightToLeft
+                }
+            } else if CFGetTypeID(style as AnyObject) == CTParagraphStyleGetTypeID() {
+                let style = style as! CTParagraphStyle
+                var direction = CTWritingDirection.natural
+                if CTParagraphStyleGetValueForSpecifier(
+                    style, .baseWritingDirection, MemoryLayout<CTWritingDirection>.size, &direction
+                ), direction != .natural {
+                    return direction == .rightToLeft
+                }
+            }
+        }
+
+        var rightToLeft = false
+        var isolateDepth = 0
+        paragraphDirectionCharacters.enumerateMatches(in: text as String, range: paragraph) { match, _, stop in
+            guard let match else { return }
+            switch text.character(at: match.range.location) {
+            case 0x2066 ... 0x2068:
+                isolateDepth += 1
+            case 0x2069:
+                isolateDepth = max(0, isolateDepth - 1)
+            default:
+                if isolateDepth == 0 {
+                    rightToLeft = match.range(at: 1).location == NSNotFound
+                    stop.pointee = true
+                }
+            }
+        }
+        return rightToLeft
     }
 
     /// Returns the outlines, placements, and colors of the shaped glyphs.
@@ -486,25 +557,33 @@ private extension NSAttributedString {
                 }
             }
             if !bounds.isNull {
-                verticalOffset = switch alignment.vertical {
-                case .baseline: 0
-                case .top: -bounds.maxY
-                case .center: -bounds.midY
-                case .bottom: -bounds.minY
-                }
+                verticalOffset = alignment.vertical.offset(minY: bounds.minY, maxY: bounds.maxY)
             }
         }
 
+        let horizontal = alignment.horizontal
+        let usesWritingDirection = horizontal == .leading || horizontal == .trailing
+        let text = usesWritingDirection ? string as NSString : nil
+        var paragraph = NSRange(location: 0, length: 0)
+        var rightToLeft = false
         var paths = [(CGPath, Transform, Color?)]()
         for (line, origin) in zip(lines, origins) {
             guard !isCancelled() else { return [] }
+            if let text {
+                let start = CTLineGetStringRange(line).location
+                if start >= 0, start < text.length, !NSLocationInRange(start, paragraph) {
+                    paragraph = text.paragraphRange(for: NSRange(location: start, length: 0))
+                    rightToLeft = isRightToLeft(in: paragraph, text: text)
+                }
+            }
             let horizontalOffset: Double
-            if alignment.horizontal == .left {
+            if horizontal == .left {
                 horizontalOffset = origin.x
             } else {
                 let advance = CTLineGetTypographicBounds(line, nil, nil, nil) - CTLineGetTrailingWhitespaceWidth(line)
-                let space = (guide?.length ?? 0) - advance
-                horizontalOffset = alignment.horizontal == .center ? space / 2 : space
+                horizontalOffset = horizontal.offset(
+                    for: advance, availableWidth: guide?.length ?? 0, rightToLeft: rightToLeft
+                )
             }
             let runs = CTLineGetGlyphRuns(line) as! [CTRun]
             for run in runs {

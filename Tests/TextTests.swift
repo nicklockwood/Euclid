@@ -14,6 +14,38 @@ import Foundation
 import XCTest
 
 final class TextTests: XCTestCase {
+    func testLogicalAlignmentUsesParagraphDirectionAcrossWrappedLines() {
+        let text = NSAttributedString(string: "\u{2067}A\u{2069}אבג 12345\nHello")
+        let paths = Path.text(text, alignment: .init(horizontal: .leading), width: 3.5)
+        let rightAligned = Path.text(text, alignment: .init(horizontal: .right), width: 3.5)
+        let bounds = Bounds(paths)
+        XCTAssertLessThan(bounds.min.x, -1)
+        XCTAssertGreaterThan(bounds.max.x, 1)
+        XCTAssertTrue(paths.count == rightAligned.count && paths.count > 5)
+        for (index, (actual, expected)) in zip(paths, rightAligned).enumerated() {
+            if index < paths.count - 5 {
+                XCTAssertTrue(actual.isApproximatelyEqual(to: expected))
+            } else {
+                XCTAssertGreaterThan(actual.bounds.min.x, expected.bounds.min.x)
+            }
+        }
+    }
+
+    func testLogicalAlignmentReadsCoreTextParagraphStyle() {
+        var direction = CTWritingDirection.rightToLeft
+        let style = withUnsafePointer(to: &direction) { direction in
+            var setting = CTParagraphStyleSetting(
+                spec: .baseWritingDirection, valueSize: MemoryLayout<CTWritingDirection>.size, value: direction
+            )
+            return CTParagraphStyleCreate(&setting, 1)
+        }
+        let text = NSAttributedString(string: "Hello", attributes: [.paragraphStyle: style])
+        let leading = Path.text(text, alignment: .init(horizontal: .leading))
+        let right = Path.text(text, alignment: .init(horizontal: .right))
+        XCTAssertEqual(leading, right)
+        XCTAssertFalse(leading.isEmpty)
+    }
+
     func testTextOverloadsApplyGlyphRotationAlongTheGuide() {
         let string = "L"
         let font = CTFontCreateWithName("Helvetica" as CFString, 1, nil)
