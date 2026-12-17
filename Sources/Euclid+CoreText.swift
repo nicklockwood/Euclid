@@ -97,6 +97,7 @@ public extension Path {
     ///   - offset: The text offset. Along a path, X is the distance along the baseline and Y is the height above it.
     ///   - rotation: An additional rotation to apply to each glyph around its origin.
     ///   - width: The optional width at which to line-wrap the text.
+    ///   - stretchToFit: Scale each line uniformly to the length of the guide path. Defaults to false.
     ///   - detail: The number line segments used to approximate glyph curves.
     ///   - color: An optional color to apply to the text.
     ///   - isCancelled: Callback used to cancel the operation.
@@ -108,6 +109,7 @@ public extension Path {
         offset: Vector = .zero,
         rotation: Angle = .zero,
         width: Double? = nil,
+        stretchToFit: Bool = false,
         detail: Int = 2,
         color: Color? = nil,
         isCancelled: CancellationHandler = { false }
@@ -120,6 +122,7 @@ public extension Path {
             offset: offset,
             rotation: rotation,
             width: width,
+            stretchToFit: stretchToFit,
             detail: detail,
             isCancelled: isCancelled
         )
@@ -135,6 +138,7 @@ public extension Path {
     ///   - offset: The text offset. Along a path, X is the distance along the baseline and Y is the height above it.
     ///   - rotation: An additional rotation to apply to each glyph around its origin.
     ///   - width: The optional width at which to line-wrap the text.
+    ///   - stretchToFit: Scale each line uniformly to the length of the guide path. Defaults to false.
     ///   - detail: The number line segments used to approximate glyph curves.
     ///   - isCancelled: Callback used to cancel the operation.
     static func text(
@@ -144,6 +148,7 @@ public extension Path {
         offset: Vector = .zero,
         rotation: Angle = .zero,
         width: Double? = nil,
+        stretchToFit: Bool = false,
         detail: Int = 2,
         isCancelled: CancellationHandler = { false }
     ) -> [Path] {
@@ -153,6 +158,7 @@ public extension Path {
             rotation: rotation,
             width: width,
             alignment: alignment,
+            stretchToFit: stretchToFit,
             isCancelled: isCancelled
         ).map {
             var (outline, transform, color) = $0
@@ -182,6 +188,7 @@ public extension RangeReplaceableCollection<Path> {
     ///   - offset: The text offset. Along a path, X is the distance along the baseline and Y is the height above it.
     ///   - rotation: An additional rotation to apply to each glyph around its origin.
     ///   - width: The optional width at which to line-wrap the text.
+    ///   - stretchToFit: Scale each line uniformly to the length of the guide path. Defaults to false.
     ///   - detail: The number line segments used to approximate glyph curves.
     ///   - isCancelled: Callback used to cancel the operation.
     static func text(
@@ -192,6 +199,7 @@ public extension RangeReplaceableCollection<Path> {
         offset: Vector = .zero,
         rotation: Angle = .zero,
         width: Double? = nil,
+        stretchToFit: Bool = false,
         detail: Int = 2,
         isCancelled: Euclid.CancellationHandler = { false }
     ) -> Self {
@@ -203,6 +211,7 @@ public extension RangeReplaceableCollection<Path> {
             offset: offset,
             rotation: rotation,
             width: width,
+            stretchToFit: stretchToFit,
             detail: detail,
             isCancelled: isCancelled
         ))
@@ -216,6 +225,7 @@ public extension RangeReplaceableCollection<Path> {
     ///   - offset: The text offset. Along a path, X is the distance along the baseline and Y is the height above it.
     ///   - rotation: An additional rotation to apply to each glyph around its origin.
     ///   - width: The optional width at which to line-wrap the text.
+    ///   - stretchToFit: Scale each line uniformly to the length of the guide path. Defaults to false.
     ///   - detail: The number line segments used to approximate glyph curves.
     ///   - isCancelled: Callback used to cancel the operation.
     static func text(
@@ -225,6 +235,7 @@ public extension RangeReplaceableCollection<Path> {
         offset: Vector = .zero,
         rotation: Angle = .zero,
         width: Double? = nil,
+        stretchToFit: Bool = false,
         detail: Int = 2,
         isCancelled: Euclid.CancellationHandler = { false }
     ) -> Self {
@@ -235,6 +246,7 @@ public extension RangeReplaceableCollection<Path> {
             offset: offset,
             rotation: rotation,
             width: width,
+            stretchToFit: stretchToFit,
             detail: detail,
             isCancelled: isCancelled
         ))
@@ -251,6 +263,7 @@ public extension Collection<Path> where Self == [Path] {
     ///   - offset: The text offset. Along a path, X is the distance along the baseline and Y is the height above it.
     ///   - rotation: An additional rotation to apply to each glyph around its origin.
     ///   - width: The optional width at which to line-wrap the text.
+    ///   - stretchToFit: Scale each line uniformly to the length of the guide path. Defaults to false.
     ///   - detail: The number line segments used to approximate glyph curves.
     ///   - isCancelled: Callback used to cancel the operation.
     static func text(
@@ -261,6 +274,7 @@ public extension Collection<Path> where Self == [Path] {
         offset: Vector = .zero,
         rotation: Angle = .zero,
         width: Double? = nil,
+        stretchToFit: Bool = false,
         detail: Int = 2,
         isCancelled: Euclid.CancellationHandler = { false }
     ) -> Self {
@@ -272,6 +286,7 @@ public extension Collection<Path> where Self == [Path] {
             offset: offset,
             rotation: rotation,
             width: width,
+            stretchToFit: stretchToFit,
             detail: detail,
             isCancelled: isCancelled
         )
@@ -285,6 +300,7 @@ public extension Collection<Path> where Self == [Path] {
     ///   - offset: The text offset. Along a path, X is the distance along the baseline and Y is the height above it.
     ///   - rotation: An additional rotation to apply to each glyph around its origin.
     ///   - width: The optional width at which to line-wrap the text.
+    ///   - stretchToFit: Scale each line uniformly to the length of the guide path. Defaults to false.
     ///   - detail: The number line segments used to approximate glyph curves.
     ///   - isCancelled: Callback used to cancel the operation.
     static func text(
@@ -294,6 +310,7 @@ public extension Collection<Path> where Self == [Path] {
         offset: Vector = .zero,
         rotation: Angle = .zero,
         width: Double? = nil,
+        stretchToFit: Bool = false,
         detail: Int = 2,
         isCancelled: Euclid.CancellationHandler = { false }
     ) -> Self {
@@ -304,6 +321,7 @@ public extension Collection<Path> where Self == [Path] {
             offset: offset,
             rotation: rotation,
             width: width,
+            stretchToFit: stretchToFit,
             detail: detail,
             isCancelled: isCancelled
         )
@@ -320,6 +338,7 @@ public extension Mesh {
     ///   - offset: The text offset. Along a path, X is the distance along the baseline and Y is the height above it.
     ///   - rotation: An additional rotation to apply to each glyph around its origin.
     ///   - width: The optional width at which to line-wrap the text.
+    ///   - stretchToFit: Scale each line uniformly to the length of the guide path. Defaults to false.
     ///   - depth: The depth of the extruded text.
     ///   - detail: The number line segments used to approximate glyph curves.
     ///   - material: An optional material to apply to the mesh.
@@ -332,6 +351,7 @@ public extension Mesh {
         offset: Vector = .zero,
         rotation: Angle = .zero,
         width: Double? = nil,
+        stretchToFit: Bool = false,
         depth: Double = 1,
         detail: Int = 2,
         material: Material? = nil,
@@ -344,6 +364,7 @@ public extension Mesh {
             offset: offset,
             rotation: rotation,
             width: width,
+            stretchToFit: stretchToFit,
             depth: depth,
             detail: detail,
             material: material,
@@ -359,6 +380,7 @@ public extension Mesh {
     ///   - offset: The text offset. Along a path, X is the distance along the baseline and Y is the height above it.
     ///   - rotation: An additional rotation to apply to each glyph around its origin.
     ///   - width: The optional width at which to line-wrap the text.
+    ///   - stretchToFit: Scale each line uniformly to the length of the guide path. Defaults to false.
     ///   - depth: The depth of the extruded text.
     ///   - detail: The number line segments used to approximate glyph curves.
     ///   - material: Optional material to apply to the mesh.
@@ -370,6 +392,7 @@ public extension Mesh {
         offset: Vector = .zero,
         rotation: Angle = .zero,
         width: Double? = nil,
+        stretchToFit: Bool = false,
         depth: Double = 1,
         detail: Int = 2,
         material: Material? = nil,
@@ -383,6 +406,7 @@ public extension Mesh {
             rotation: rotation,
             width: width,
             alignment: alignment,
+            stretchToFit: stretchToFit,
             isCancelled: isCancelled
         ) {
             guard !isCancelled() else { return .empty }
@@ -532,11 +556,13 @@ private extension NSAttributedString {
         rotation: Angle,
         width: Double?,
         alignment: TextAlignment,
+        stretchToFit: Bool,
         isCancelled: Euclid.CancellationHandler
     ) -> [(outline: CGPath, transform: Transform, color: Color?)] {
         guard offset.isFinite, rotation.isFinite, !isCancelled() else { return [] }
         let guide = path.flatMap(TextGuide.init)
         if path != nil, guide == nil { return [] }
+        let fitWidth = stretchToFit ? guide?.length : nil
         let rotation = Rotation.roll(rotation)
         let framesetter = CTFramesetterCreateWithAttributedString(self as CFAttributedString)
 
@@ -550,15 +576,36 @@ private extension NSAttributedString {
         var origins = Array(repeating: CGPoint.zero, count: lines.count)
         CTFrameGetLineOrigins(frame, range, &origins)
 
+        let advances = lines
+            .map { CTLineGetTypographicBounds($0, nil, nil, nil) - CTLineGetTrailingWhitespaceWidth($0) }
+        let scales = advances.map { advance in
+            guard let fitWidth, advance.isFinite, advance > 0 else { return 1.0 }
+            let scale = fitWidth / advance
+            return scale.isFinite && scale > 0 ? scale : 1
+        }
         let baseline = origins.first?.y ?? 0
+        if fitWidth != nil {
+            var previousY = baseline
+            for index in origins.indices.dropFirst() {
+                if isCancelled() { return [] }
+                var ascent: CGFloat = 0
+                CTLineGetTypographicBounds(lines[index], &ascent, nil, nil)
+                let y = origins[index].y
+                let restOfStep = previousY - y - ascent
+                origins[index].y = origins[index - 1].y - restOfStep * scales[index - 1] - ascent * scales[index]
+                previousY = y
+            }
+        }
         var verticalOffset = 0.0
         if alignment.vertical != .baseline {
             var bounds = CGRect.null
-            for (line, origin) in zip(lines, origins) {
+            for (index, line) in lines.enumerated() {
                 guard !isCancelled() else { return [] }
                 let outline = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
                 if !outline.isEmpty {
-                    bounds = bounds.union(outline.offsetBy(dx: 0, dy: origin.y - baseline))
+                    let scale = scales[index]
+                    let scaled = outline.applying(CGAffineTransform(scaleX: scale, y: scale))
+                    bounds = bounds.union(scaled.offsetBy(dx: 0, dy: origins[index].y - baseline))
                 }
             }
             if !bounds.isNull {
@@ -572,8 +619,9 @@ private extension NSAttributedString {
         var paragraph = NSRange(location: 0, length: 0)
         var rightToLeft = false
         var paths = [(CGPath, Transform, Color?)]()
-        for (line, origin) in zip(lines, origins) {
+        for (lineIndex, line) in lines.enumerated() {
             guard !isCancelled() else { return [] }
+            let origin = origins[lineIndex]
             if let text {
                 let start = CTLineGetStringRange(line).location
                 if start >= 0, start < text.length, !NSLocationInRange(start, paragraph) {
@@ -581,15 +629,15 @@ private extension NSAttributedString {
                     rightToLeft = isRightToLeft(in: paragraph, text: text)
                 }
             }
-            let horizontalOffset: Double
-            if horizontal == .left {
-                horizontalOffset = origin.x
+            let scale = scales[lineIndex]
+            let horizontalOffset = if fitWidth != nil {
+                0.0
             } else {
-                let advance = CTLineGetTypographicBounds(line, nil, nil, nil) - CTLineGetTrailingWhitespaceWidth(line)
-                horizontalOffset = horizontal.offset(
-                    for: advance, availableWidth: guide?.length ?? 0, rightToLeft: rightToLeft
+                horizontal == .left ? origin.x : horizontal.offset(
+                    for: advances[lineIndex], availableWidth: guide?.length ?? 0, rightToLeft: rightToLeft
                 )
             }
+            var glyphScale = CGAffineTransform(scaleX: scale, y: scale)
             let runs = CTLineGetGlyphRuns(line) as! [CTRun]
             for run in runs {
                 guard !isCancelled() else { return [] }
@@ -607,28 +655,32 @@ private extension NSAttributedString {
                     }
                     let range = CFRangeMake(index, 1)
                     CTRunGetGlyphs(run, range, &glyph)
-                    guard let letter = CTFontCreatePathForGlyph(font, glyph, nil) else {
-                        continue
+                    let outline = if scale == 1 {
+                        CTFontCreatePathForGlyph(font, glyph, nil)
+                    } else {
+                        CTFontCreatePathForGlyph(font, glyph, &glyphScale)
                     }
+                    guard let outline else { continue }
 
                     var position = CGPoint.zero
                     CTRunGetPositions(run, range, &position)
                     // Convert the glyph position from run coordinates to line coordinates.
                     position = position.applying(textMatrix)
-                    position.x += horizontalOffset
-                    position.y += origin.y - baseline + verticalOffset
+                    position.x = position.x * scale + horizontalOffset
+                    position.y = position.y * scale + origin.y - baseline + verticalOffset
                     let transform: Transform
                     if let guide {
                         var advance = CGSize.zero
                         CTRunGetAdvances(run, range, &advance)
                         guard let placement = guide.transform(
-                            at: Vector(position), advance: advance.width, offset: runOffset, rotation: rotation
+                            at: Vector(position), advance: advance.width * scale,
+                            offset: runOffset, rotation: rotation
                         ) else { continue }
                         transform = placement
                     } else {
                         transform = Transform(rotation: rotation, translation: Vector(position) + runOffset)
                     }
-                    paths.append((letter, transform, color.map(Color.init)))
+                    paths.append((outline, transform, color.map(Color.init)))
                 }
             }
         }

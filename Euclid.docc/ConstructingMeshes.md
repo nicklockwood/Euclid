@@ -92,8 +92,8 @@ Using a CSG operation on a mesh that isn't sealed may result in unexpected resul
 
 On macOS and iOS you can make use of Euclid's Core Text integration to create 2D or 3D extruded text.
 
-The ``Path/text(_:along:offset:rotation:width:detail:isCancelled:)`` method returns one ``Path`` per glyph in an `NSAttributedString`. You can fill or extrude these paths with ``Mesh/fill(_:faces:material:isCancelled:)-(Collection<Path>,_,_,_)`` or ``Mesh/extrude(_:depth:twist:taper:sections:faces:material:isCancelled:)-(Collection<Path>,_,_,_,_,_,_,_)`` to create solid text.
+The ``Path/text(_:along:offset:rotation:width:stretchToFit:detail:isCancelled:)`` method returns one ``Path`` per glyph in an `NSAttributedString`. You can fill or extrude these paths with ``Mesh/fill(_:faces:material:isCancelled:)-(Collection<Path>,_,_,_)`` or ``Mesh/extrude(_:depth:twist:taper:sections:faces:material:isCancelled:)-(Collection<Path>,_,_,_,_,_,_,_)`` to create solid text.
 
-Alternatively, ``Mesh/text(_:font:along:offset:rotation:width:depth:detail:material:isCancelled:)`` creates an extruded text mesh directly. Pass an `along` path to either method to lay out the glyphs along that baseline.
+Alternatively, ``Mesh/text(_:font:along:offset:rotation:width:stretchToFit:depth:detail:material:isCancelled:)`` creates an extruded text mesh directly. Pass an `along` path to either method to lay out the glyphs along that baseline. Set `stretchToFit: true` to scale each line uniformly to the path's length.
 
 Glyph paths use the nonzero winding rule when filled, including glyphs with nested contours.

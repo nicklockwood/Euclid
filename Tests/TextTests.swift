@@ -172,11 +172,45 @@ final class TextTests: XCTestCase {
         XCTAssertEqual(guidedMesh.signedVolume, expectedMesh.signedVolume, accuracy: epsilon)
     }
 
+    func testTextOverloadsStretchToFitTheGuide() {
+        let string = "HHHH"
+        let font = CTFontCreateWithName("Courier" as CFString, 10, nil)
+        let text = NSAttributedString(string: string, attributes: [.font: font])
+        let guide = Path.line(.zero, [10, 0])
+        let expected = Path.text(text, alignment: .init(), along: guide, stretchToFit: true)
+        XCTAssertEqual(expected.count, 4)
+
+        let stringCollection: ContiguousArray<Path> = .text(string, font: font, along: guide, stretchToFit: true)
+        let attributedCollection: ContiguousArray<Path> = .text(text, along: guide, stretchToFit: true)
+        for paths in [
+            Path.text(string, font: font, along: guide, stretchToFit: true),
+            Path.text(text, along: guide, stretchToFit: true),
+            [Path].text(string, font: font, along: guide, stretchToFit: true),
+            [Path].text(text, along: guide, stretchToFit: true),
+            Array(stringCollection),
+            Array(attributedCollection),
+        ] {
+            XCTAssertEqual(paths, expected)
+        }
+
+        let expectedMesh = Mesh.extrude(expected)
+        for mesh in [
+            Mesh.text(string, font: font, along: guide, stretchToFit: true),
+            Mesh.text(text, along: guide, stretchToFit: true),
+        ] {
+            XCTAssertEqual(mesh.bounds.min, expectedMesh.bounds.min, accuracy: epsilon)
+            XCTAssertEqual(mesh.bounds.max, expectedMesh.bounds.max, accuracy: epsilon)
+            XCTAssertEqual(mesh.signedVolume, expectedMesh.signedVolume, accuracy: epsilon)
+        }
+    }
+
     func testTextAlongPathClipsOpenGuidesAndWrapsClosedGuides() {
         let font = CTFontCreateWithName("Courier" as CFString, 10, nil)
         let text = "HHHH"
         let line = Path.line(.zero, [10, 0])
         XCTAssertEqual(Path.text(text, font: font, along: line).count, 2)
+        let attributed = NSAttributedString(string: text, attributes: [.font: font])
+        XCTAssertEqual(Path.text(attributed, alignment: .init(), along: line, stretchToFit: true).count, 4)
         XCTAssertEqual(Path.text(text, font: font, along: line, offset: [-8, 0]).count, 2)
         XCTAssertTrue(Path.text(text, font: font, along: .empty).isEmpty)
 
@@ -185,7 +219,11 @@ final class TextTests: XCTestCase {
         let nextLap = Path.text(text, font: font, along: loop, offset: [loop.length - 2, 0])
         XCTAssertEqual(first.count, 4)
         XCTAssertEqual(first, nextLap)
-        XCTAssertLessThan(Path.text(String(repeating: "H", count: 20), font: font, along: loop).count, 20)
+        let longText = String(repeating: "H", count: 20)
+        XCTAssertLessThan(Path.text(longText, font: font, along: loop).count, 20)
+        let attributedLongText = NSAttributedString(string: longText, attributes: [.font: font])
+        let fitted = Path.text(attributedLongText, alignment: .init(), along: loop, stretchToFit: true)
+        XCTAssertEqual(fitted.count, 20)
     }
 
     func testHelloWorldCircularExtrusionPreservesCounters() {
