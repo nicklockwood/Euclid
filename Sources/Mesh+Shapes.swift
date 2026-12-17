@@ -38,7 +38,7 @@ public extension Mesh {
     typealias Alignment = Path.Alignment
 
     /// The face generation policy for Euclid to use when creating a mesh.
-    enum Faces: Hashable, Codable, Sendable {
+    enum Faces: String, CaseIterable, Hashable, Sendable {
         /// The default face generation behavior. Context-dependent.
         case `default`
         /// Generate front faces.
@@ -50,7 +50,7 @@ public extension Mesh {
     }
 
     /// The texture wrapping mode to use when generating a mesh.
-    enum WrapMode: Hashable, Codable, Sendable {
+    enum WrapMode: String, CaseIterable, Hashable, Sendable {
         /// The default wrap behavior. Context-dependent.
         case `default`
         /// Texture is shrink-wrapped.
@@ -1051,6 +1051,18 @@ public extension Mesh {
             isPlanar: nil,
             submeshes: nil
         )
+    }
+}
+
+extension Mesh.Faces: Codable {
+    public init(from decoder: Decoder) throws {
+        self = try decodeStringEnum(Self.self, from: decoder)
+    }
+}
+
+extension Mesh.WrapMode: Codable {
+    public init(from decoder: Decoder) throws {
+        self = try decodeStringEnum(Self.self, from: decoder)
     }
 }
 

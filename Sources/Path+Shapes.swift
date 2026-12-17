@@ -271,7 +271,7 @@ public extension Path {
     }
 
     /// Alignment mode to use when extruding along a path.
-    enum Alignment: Hashable, Codable, Sendable {
+    enum Alignment: String, CaseIterable, Hashable, Sendable {
         /// Use default alignment heuristic for the given path.
         case `default`
         /// Align extruded cross-sections to the tangent of the path curve.
@@ -376,6 +376,12 @@ public extension Path {
     ///   - miterLimit: The miter threshold beyond which a corner is beveled.
     func latheContours(along: Path, slices: Int = 16, miterLimit: MiterLimit = .infinity) -> [Path] {
         latheContoursWithOffsets(along: along, slices: slices, miterLimit: miterLimit).contours
+    }
+}
+
+extension Path.Alignment: Codable {
+    public init(from decoder: Decoder) throws {
+        self = try decodeStringEnum(Self.self, from: decoder)
     }
 }
 

@@ -1539,6 +1539,45 @@ private func firstInsetIntersection<T>(
 
 // MARK: Coding
 
+/// Decodes either a raw string or the keyed form Swift synthesized before the enum had raw values.
+func decodeStringEnum<T: RawRepresentable & Sendable>(_ type: T.Type, from decoder: Decoder) throws -> T
+    where T.RawValue == String
+{
+    if let container = try? decoder.container(keyedBy: EnumCaseKey<T>.self) {
+        let keys = container.allKeys
+        guard keys.count == 1, let key = keys.first else {
+            throw DecodingError.dataCorrupted(.init(
+                codingPath: container.codingPath,
+                debugDescription: "Expected exactly one \(type) case key."
+            ))
+        }
+        _ = try container.nestedContainer(keyedBy: EnumCaseKey<T>.self, forKey: key)
+        return key.value
+    }
+    let container = try decoder.singleValueContainer()
+    let rawValue = try container.decode(String.self)
+    guard let value = T(rawValue: rawValue) else {
+        throw DecodingError.dataCorruptedError(
+            in: container,
+            debugDescription: "Invalid \(type) case \(rawValue.debugDescription)."
+        )
+    }
+    return value
+}
+
+private struct EnumCaseKey<T: RawRepresentable & Sendable>: CodingKey where T.RawValue == String {
+    let value: T
+    var stringValue: String { value.rawValue }
+    var intValue: Int? { nil }
+
+    init?(stringValue: String) {
+        guard let value = T(rawValue: stringValue) else { return nil }
+        self.value = value
+    }
+
+    init?(intValue _: Int) { nil }
+}
+
 /// Protocol for types that can be encoded directly into an unkeyed
 /// buffer. Typically applies to vectors with a fixed size.
 protocol UnkeyedCodable {

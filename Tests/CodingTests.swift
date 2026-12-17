@@ -20,6 +20,29 @@ final class CodingTests: XCTestCase {
         return String(data: data, encoding: .utf8)!
     }
 
+    // MARK: Shape options
+
+    func testShapeOptionsEncodeAsStringsAndDecodeBothFormats() {
+        func check<T: Codable & CaseIterable & RawRepresentable>(_ type: T.Type) where T.RawValue == String {
+            for value in type.allCases {
+                let string = "\"\(value.rawValue)\""
+                let legacy = "{\(string):{}}"
+                XCTAssertEqual(try encode(value), string)
+                XCTAssertEqual(try (decode(string) as T).rawValue, value.rawValue)
+                XCTAssertEqual(try (decode(legacy) as T).rawValue, value.rawValue)
+            }
+        }
+        check(Mesh.Faces.self)
+        check(Mesh.WrapMode.self)
+        check(Path.Alignment.self)
+    }
+
+    func testShapeOptionDecodingRejectsInvalidValues() {
+        for input in [#""unknown""#, #"{"unknown":{}}"#, #"{"tube":{},"box":{}}"#, #"{"tube":0}"#] {
+            XCTAssertThrowsError(try decode(input) as Mesh.WrapMode)
+        }
+    }
+
     // MARK: Angle
 
     func testDecodingAngle() {
