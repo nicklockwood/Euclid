@@ -132,7 +132,7 @@ extension Path: Codable {
 
 public extension Path {
     /// The winding rule used when filling a path.
-    enum WindingRule: String, Hashable, Codable, Sendable {
+    enum WindingRule: String, CaseIterable, Hashable, Codable, Sendable {
         /// Use the operation's automatic fill heuristic.
         case `default`
         /// Fill a point if a ray from it crosses an odd number of contour edges.
