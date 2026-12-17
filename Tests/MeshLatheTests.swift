@@ -52,6 +52,16 @@ final class MeshLatheTests: XCTestCase {
         XCTAssertEqual(Mesh.lathe(profile, sweep: .twoPi * 2), Mesh.lathe(profile))
     }
 
+    func testLatheWithoutTextureCoordinates() {
+        let profile = Path([.point(0, 0), .point(-2, 0), .point(-2, 1), .point(0, 1)])
+        let full = Mesh.lathe(profile, wrapMode: .none)
+        let partial = Mesh.lathe(profile, sweep: .halfPi, wrapMode: .none)
+        XCTAssertEqual(full, Mesh.lathe(profile).withoutTexcoords())
+        XCTAssertEqual(partial, Mesh.lathe(profile, sweep: .halfPi).withoutTexcoords())
+        XCTAssertFalse(full.hasTexcoords)
+        XCTAssertFalse(partial.hasTexcoords)
+    }
+
     func testLatheAlongWrapModes() {
         let profile = Path([
             .point(-0.5, 2), .point(-0.5, 1.2), .point(-0.8, 1.2), .point(-0.8, 0),

@@ -1606,6 +1606,9 @@ private extension Mesh {
             let cos1 = cos(a1)
             let sin0 = sin(a0)
             let sin1 = sin(a1)
+            let u0 = wrapMode == .none ? 0 : t0
+            let u1 = wrapMode == .none ? 0 : t1
+            let poleU = (u0 + u1) / 2
             for j in stride(from: 1, to: vertices.count, by: 2) {
                 let v0 = vertices[j - 1], v1 = vertices[j]
                 if abs(v0.position.x) < epsilon {
@@ -1614,21 +1617,19 @@ private extension Mesh {
                         let v0 = Vertex(
                             unchecked: v0.position,
                             [cos0 * v0.normal.x, v0.normal.y, sin0 * -v0.normal.x],
-                            [v0.texcoord.x + (t0 + t1) / 2, v0.texcoord.y, 0],
+                            [v0.texcoord.x + poleU, v0.texcoord.y, 0],
                             v0.color
                         )
                         let v2 = Vertex(
-                            unchecked:
-                            [cos0 * v1.position.x, v1.position.y, sin0 * -v1.position.x],
+                            unchecked: [cos0 * v1.position.x, v1.position.y, sin0 * -v1.position.x],
                             [cos0 * v1.normal.x, v1.normal.y, sin0 * -v1.normal.x],
-                            [v1.texcoord.x + t0, v1.texcoord.y, 0],
+                            [v1.texcoord.x + u0, v1.texcoord.y, 0],
                             v1.color
                         )
                         let v3 = Vertex(
-                            unchecked:
-                            [cos1 * v1.position.x, v1.position.y, sin1 * -v1.position.x],
+                            unchecked: [cos1 * v1.position.x, v1.position.y, sin1 * -v1.position.x],
                             [cos1 * v1.normal.x, v1.normal.y, sin1 * -v1.normal.x],
-                            [v1.texcoord.x + t1, v1.texcoord.y, 0],
+                            [v1.texcoord.x + u1, v1.texcoord.y, 0],
                             v1.color
                         )
                         polygons.append(Polygon(
@@ -1644,19 +1645,19 @@ private extension Mesh {
                     let v1 = Vertex(
                         unchecked: v1.position,
                         [cos0 * v1.normal.x, v1.normal.y, sin0 * -v1.normal.x],
-                        [v1.texcoord.x + (t0 + t1) / 2, v1.texcoord.y, 0],
+                        [v1.texcoord.x + poleU, v1.texcoord.y, 0],
                         v1.color
                     )
                     let v2 = Vertex(
                         unchecked: [cos1 * v0.position.x, v0.position.y, sin1 * -v0.position.x],
                         [cos1 * v0.normal.x, v0.normal.y, sin1 * -v0.normal.x],
-                        [v0.texcoord.x + t1, v0.texcoord.y, 0],
+                        [v0.texcoord.x + u1, v0.texcoord.y, 0],
                         v0.color
                     )
                     let v3 = Vertex(
                         unchecked: [cos0 * v0.position.x, v0.position.y, sin0 * -v0.position.x],
                         [cos0 * v0.normal.x, v0.normal.y, sin0 * -v0.normal.x],
-                        [v0.texcoord.x + t0, v0.texcoord.y, 0],
+                        [v0.texcoord.x + u0, v0.texcoord.y, 0],
                         v0.color
                     )
                     polygons.append(Polygon(
@@ -1671,25 +1672,25 @@ private extension Mesh {
                     let v2 = Vertex(
                         unchecked: [cos1 * v0.position.x, v0.position.y, sin1 * -v0.position.x],
                         [cos1 * v0.normal.x, v0.normal.y, sin1 * -v0.normal.x],
-                        [v0.texcoord.x + t1, v0.texcoord.y, 0],
+                        [v0.texcoord.x + u1, v0.texcoord.y, 0],
                         v0.color
                     )
                     let v3 = Vertex(
                         unchecked: [cos0 * v0.position.x, v0.position.y, sin0 * -v0.position.x],
                         [cos0 * v0.normal.x, v0.normal.y, sin0 * -v0.normal.x],
-                        [v0.texcoord.x + t0, v0.texcoord.y, 0],
+                        [v0.texcoord.x + u0, v0.texcoord.y, 0],
                         v0.color
                     )
                     let v4 = Vertex(
                         unchecked: [cos0 * v1.position.x, v1.position.y, sin0 * -v1.position.x],
                         [cos0 * v1.normal.x, v1.normal.y, sin0 * -v1.normal.x],
-                        [v1.texcoord.x + t0, v1.texcoord.y, 0],
+                        [v1.texcoord.x + u0, v1.texcoord.y, 0],
                         v1.color
                     )
                     let v5 = Vertex(
                         unchecked: [cos1 * v1.position.x, v1.position.y, sin1 * -v1.position.x],
                         [cos1 * v1.normal.x, v1.normal.y, sin1 * -v1.normal.x],
-                        [v1.texcoord.x + t1, v1.texcoord.y, 0],
+                        [v1.texcoord.x + u1, v1.texcoord.y, 0],
                         v1.color
                     )
                     let vertices = [v2, v3, v4, v5]
