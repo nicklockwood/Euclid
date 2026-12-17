@@ -105,13 +105,29 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/euclid\/mesh\/wrapmode\/init(from:)",
-                    "title" : "init(from: any Decoder) throws",
+                    "path" : "\/documentation\/euclid\/mesh\/wrapmode\/init(rawvalue:)",
+                    "title" : "init?(rawValue: String)",
                     "type" : "init"
                   },
                   {
                     "title" : "Default Implementations",
                     "type" : "groupMarker"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "title" : "Initializers",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/mesh\/wrapmode\/init(from:)",
+                        "title" : "init(from: Decoder) throws",
+                        "type" : "init"
+                      }
+                    ],
+                    "path" : "\/documentation\/euclid\/mesh\/wrapmode\/decodable-implementations",
+                    "title" : "Decodable Implementations",
+                    "type" : "collection"
                   },
                   {
                     "children" : [
@@ -127,6 +143,59 @@
                     ],
                     "path" : "\/documentation\/euclid\/mesh\/wrapmode\/equatable-implementations",
                     "title" : "Equatable Implementations",
+                    "type" : "collection"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "title" : "Initializers",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/mesh\/wrapmode\/init(from:)-50gwj",
+                        "title" : "init(from: any Decoder) throws",
+                        "type" : "init"
+                      },
+                      {
+                        "title" : "Instance Properties",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/mesh\/wrapmode\/hashvalue",
+                        "title" : "var hashValue: Int",
+                        "type" : "property"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/mesh\/wrapmode\/rawattachmentvaluerepresentation",
+                        "title" : "var rawAttachmentValueRepresentation: CVAttachmentRawValue",
+                        "type" : "property"
+                      },
+                      {
+                        "title" : "Instance Methods",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/mesh\/wrapmode\/encode(to:)",
+                        "title" : "func encode(to: any Encoder) throws",
+                        "type" : "method"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/mesh\/wrapmode\/hash(into:)",
+                        "title" : "func hash(into: inout Hasher)",
+                        "type" : "method"
+                      },
+                      {
+                        "title" : "Type Methods",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/mesh\/wrapmode\/makefromrawattachmentvalue(_:)",
+                        "title" : "static func makeFromRawAttachmentValue(CVAttachmentRawValue) -> Self?",
+                        "type" : "method"
+                      }
+                    ],
+                    "path" : "\/documentation\/euclid\/mesh\/wrapmode\/rawrepresentable-implementations",
+                    "title" : "RawRepresentable Implementations",
                     "type" : "collection"
                   }
                 ],
@@ -165,13 +234,29 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/euclid\/mesh\/faces\/init(from:)",
-                    "title" : "init(from: any Decoder) throws",
+                    "path" : "\/documentation\/euclid\/mesh\/faces\/init(rawvalue:)",
+                    "title" : "init?(rawValue: String)",
                     "type" : "init"
                   },
                   {
                     "title" : "Default Implementations",
                     "type" : "groupMarker"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "title" : "Initializers",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/mesh\/faces\/init(from:)",
+                        "title" : "init(from: Decoder) throws",
+                        "type" : "init"
+                      }
+                    ],
+                    "path" : "\/documentation\/euclid\/mesh\/faces\/decodable-implementations",
+                    "title" : "Decodable Implementations",
+                    "type" : "collection"
                   },
                   {
                     "children" : [
@@ -187,6 +272,59 @@
                     ],
                     "path" : "\/documentation\/euclid\/mesh\/faces\/equatable-implementations",
                     "title" : "Equatable Implementations",
+                    "type" : "collection"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "title" : "Initializers",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/mesh\/faces\/init(from:)-7yh00",
+                        "title" : "init(from: any Decoder) throws",
+                        "type" : "init"
+                      },
+                      {
+                        "title" : "Instance Properties",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/mesh\/faces\/hashvalue",
+                        "title" : "var hashValue: Int",
+                        "type" : "property"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/mesh\/faces\/rawattachmentvaluerepresentation",
+                        "title" : "var rawAttachmentValueRepresentation: CVAttachmentRawValue",
+                        "type" : "property"
+                      },
+                      {
+                        "title" : "Instance Methods",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/mesh\/faces\/encode(to:)",
+                        "title" : "func encode(to: any Encoder) throws",
+                        "type" : "method"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/mesh\/faces\/hash(into:)",
+                        "title" : "func hash(into: inout Hasher)",
+                        "type" : "method"
+                      },
+                      {
+                        "title" : "Type Methods",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/mesh\/faces\/makefromrawattachmentvalue(_:)",
+                        "title" : "static func makeFromRawAttachmentValue(CVAttachmentRawValue) -> Self?",
+                        "type" : "method"
+                      }
+                    ],
+                    "path" : "\/documentation\/euclid\/mesh\/faces\/rawrepresentable-implementations",
+                    "title" : "RawRepresentable Implementations",
                     "type" : "collection"
                   }
                 ],
@@ -375,13 +513,13 @@
                 "type" : "groupMarker"
               },
               {
-                "path" : "\/documentation\/euclid\/mesh\/text(_:font:along:offset:rotation:width:depth:detail:material:iscancelled:)",
-                "title" : "static func text(String, font: CTFont?, along: Path?, offset: Vector, rotation: Angle, width: Double?, depth: Double, detail: Int, material: Material?, isCancelled: CancellationHandler) -> Mesh",
+                "path" : "\/documentation\/euclid\/mesh\/text(_:font:alignment:along:offset:rotation:width:stretchtofit:depth:detail:material:iscancelled:)",
+                "title" : "static func text(String, font: CTFont?, alignment: TextAlignment, along: Path?, offset: Vector, rotation: Angle, width: Double?, stretchToFit: Bool, depth: Double, detail: Int, material: Material?, isCancelled: CancellationHandler) -> Mesh",
                 "type" : "method"
               },
               {
-                "path" : "\/documentation\/euclid\/mesh\/text(_:along:offset:rotation:width:depth:detail:material:iscancelled:)",
-                "title" : "static func text(NSAttributedString, along: Path?, offset: Vector, rotation: Angle, width: Double?, depth: Double, detail: Int, material: Material?, isCancelled: CancellationHandler) -> Mesh",
+                "path" : "\/documentation\/euclid\/mesh\/text(_:alignment:along:offset:rotation:width:stretchtofit:depth:detail:material:iscancelled:)",
+                "title" : "static func text(NSAttributedString, alignment: TextAlignment, along: Path?, offset: Vector, rotation: Angle, width: Double?, stretchToFit: Bool, depth: Double, detail: Int, material: Material?, isCancelled: CancellationHandler) -> Mesh",
                 "type" : "method"
               },
               {
@@ -2039,13 +2177,13 @@
                 "type" : "groupMarker"
               },
               {
-                "path" : "\/documentation\/euclid\/path\/text(_:font:along:offset:rotation:width:detail:color:iscancelled:)",
-                "title" : "static func text(String, font: CTFont?, along: Path?, offset: Vector, rotation: Angle, width: Double?, detail: Int, color: Color?, isCancelled: CancellationHandler) -> [Path]",
+                "path" : "\/documentation\/euclid\/path\/text(_:font:alignment:along:offset:rotation:width:stretchtofit:detail:color:iscancelled:)",
+                "title" : "static func text(String, font: CTFont?, alignment: TextAlignment, along: Path?, offset: Vector, rotation: Angle, width: Double?, stretchToFit: Bool, detail: Int, color: Color?, isCancelled: CancellationHandler) -> [Path]",
                 "type" : "method"
               },
               {
-                "path" : "\/documentation\/euclid\/path\/text(_:along:offset:rotation:width:detail:iscancelled:)",
-                "title" : "static func text(NSAttributedString, along: Path?, offset: Vector, rotation: Angle, width: Double?, detail: Int, isCancelled: CancellationHandler) -> [Path]",
+                "path" : "\/documentation\/euclid\/path\/text(_:alignment:along:offset:rotation:width:stretchtofit:detail:iscancelled:)",
+                "title" : "static func text(NSAttributedString, alignment: TextAlignment, along: Path?, offset: Vector, rotation: Angle, width: Double?, stretchToFit: Bool, detail: Int, isCancelled: CancellationHandler) -> [Path]",
                 "type" : "method"
               },
               {
@@ -2405,6 +2543,11 @@
                 "type" : "method"
               },
               {
+                "path" : "\/documentation\/euclid\/path\/curve(_:detailat:)",
+                "title" : "static func curve([PathPoint], detailAt: (Int) -> Int) -> Path",
+                "type" : "method"
+              },
+              {
                 "path" : "\/documentation\/euclid\/path\/difference(_:iscancelled:)",
                 "title" : "static func difference(some Collection<Path>, isCancelled: CancellationHandler) -> Path?",
                 "type" : "method"
@@ -2459,13 +2602,29 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/euclid\/path\/alignment\/init(from:)",
-                    "title" : "init(from: any Decoder) throws",
+                    "path" : "\/documentation\/euclid\/path\/alignment\/init(rawvalue:)",
+                    "title" : "init?(rawValue: String)",
                     "type" : "init"
                   },
                   {
                     "title" : "Default Implementations",
                     "type" : "groupMarker"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "title" : "Initializers",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/path\/alignment\/init(from:)",
+                        "title" : "init(from: Decoder) throws",
+                        "type" : "init"
+                      }
+                    ],
+                    "path" : "\/documentation\/euclid\/path\/alignment\/decodable-implementations",
+                    "title" : "Decodable Implementations",
+                    "type" : "collection"
                   },
                   {
                     "children" : [
@@ -2481,6 +2640,59 @@
                     ],
                     "path" : "\/documentation\/euclid\/path\/alignment\/equatable-implementations",
                     "title" : "Equatable Implementations",
+                    "type" : "collection"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "title" : "Initializers",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/path\/alignment\/init(from:)-9h8et",
+                        "title" : "init(from: any Decoder) throws",
+                        "type" : "init"
+                      },
+                      {
+                        "title" : "Instance Properties",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/path\/alignment\/hashvalue",
+                        "title" : "var hashValue: Int",
+                        "type" : "property"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/path\/alignment\/rawattachmentvaluerepresentation",
+                        "title" : "var rawAttachmentValueRepresentation: CVAttachmentRawValue",
+                        "type" : "property"
+                      },
+                      {
+                        "title" : "Instance Methods",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/path\/alignment\/encode(to:)",
+                        "title" : "func encode(to: any Encoder) throws",
+                        "type" : "method"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/path\/alignment\/hash(into:)",
+                        "title" : "func hash(into: inout Hasher)",
+                        "type" : "method"
+                      },
+                      {
+                        "title" : "Type Methods",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/path\/alignment\/makefromrawattachmentvalue(_:)",
+                        "title" : "static func makeFromRawAttachmentValue(CVAttachmentRawValue) -> Self?",
+                        "type" : "method"
+                      }
+                    ],
+                    "path" : "\/documentation\/euclid\/path\/alignment\/rawrepresentable-implementations",
+                    "title" : "RawRepresentable Implementations",
                     "type" : "collection"
                   }
                 ],
@@ -8061,6 +8273,281 @@
             "type" : "struct"
           },
           {
+            "children" : [
+              {
+                "title" : "Initializers",
+                "type" : "groupMarker"
+              },
+              {
+                "path" : "\/documentation\/euclid\/textalignment\/init(horizontal:vertical:)",
+                "title" : "init(horizontal: Horizontal, vertical: Vertical)",
+                "type" : "init"
+              },
+              {
+                "title" : "Instance Properties",
+                "type" : "groupMarker"
+              },
+              {
+                "path" : "\/documentation\/euclid\/textalignment\/horizontal-swift.property",
+                "title" : "var horizontal: Horizontal",
+                "type" : "property"
+              },
+              {
+                "path" : "\/documentation\/euclid\/textalignment\/vertical-swift.property",
+                "title" : "var vertical: Vertical",
+                "type" : "property"
+              },
+              {
+                "title" : "Enumerations",
+                "type" : "groupMarker"
+              },
+              {
+                "children" : [
+                  {
+                    "title" : "Enumeration Cases",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "path" : "\/documentation\/euclid\/textalignment\/horizontal-swift.enum\/center",
+                    "title" : "case center",
+                    "type" : "case"
+                  },
+                  {
+                    "path" : "\/documentation\/euclid\/textalignment\/horizontal-swift.enum\/leading",
+                    "title" : "case leading",
+                    "type" : "case"
+                  },
+                  {
+                    "path" : "\/documentation\/euclid\/textalignment\/horizontal-swift.enum\/left",
+                    "title" : "case left",
+                    "type" : "case"
+                  },
+                  {
+                    "path" : "\/documentation\/euclid\/textalignment\/horizontal-swift.enum\/right",
+                    "title" : "case right",
+                    "type" : "case"
+                  },
+                  {
+                    "path" : "\/documentation\/euclid\/textalignment\/horizontal-swift.enum\/trailing",
+                    "title" : "case trailing",
+                    "type" : "case"
+                  },
+                  {
+                    "title" : "Initializers",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "path" : "\/documentation\/euclid\/textalignment\/horizontal-swift.enum\/init(rawvalue:)",
+                    "title" : "init?(rawValue: String)",
+                    "type" : "init"
+                  },
+                  {
+                    "title" : "Instance Methods",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "path" : "\/documentation\/euclid\/textalignment\/horizontal-swift.enum\/offset(for:availablewidth:righttoleft:)",
+                    "title" : "func offset(for: Double, availableWidth: Double, rightToLeft: Bool) -> Double",
+                    "type" : "method"
+                  },
+                  {
+                    "title" : "Default Implementations",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "title" : "Operators",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/textalignment\/horizontal-swift.enum\/!=(_:_:)",
+                        "title" : "static func != (borrowing Self, borrowing Self) -> Bool",
+                        "type" : "op"
+                      }
+                    ],
+                    "path" : "\/documentation\/euclid\/textalignment\/horizontal-swift.enum\/equatable-implementations",
+                    "title" : "Equatable Implementations",
+                    "type" : "collection"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "title" : "Instance Properties",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/textalignment\/horizontal-swift.enum\/hashvalue",
+                        "title" : "var hashValue: Int",
+                        "type" : "property"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/textalignment\/horizontal-swift.enum\/rawattachmentvaluerepresentation",
+                        "title" : "var rawAttachmentValueRepresentation: CVAttachmentRawValue",
+                        "type" : "property"
+                      },
+                      {
+                        "title" : "Instance Methods",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/textalignment\/horizontal-swift.enum\/hash(into:)",
+                        "title" : "func hash(into: inout Hasher)",
+                        "type" : "method"
+                      },
+                      {
+                        "title" : "Type Methods",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/textalignment\/horizontal-swift.enum\/makefromrawattachmentvalue(_:)",
+                        "title" : "static func makeFromRawAttachmentValue(CVAttachmentRawValue) -> Self?",
+                        "type" : "method"
+                      }
+                    ],
+                    "path" : "\/documentation\/euclid\/textalignment\/horizontal-swift.enum\/rawrepresentable-implementations",
+                    "title" : "RawRepresentable Implementations",
+                    "type" : "collection"
+                  }
+                ],
+                "path" : "\/documentation\/euclid\/textalignment\/horizontal-swift.enum",
+                "title" : "TextAlignment.Horizontal",
+                "type" : "enum"
+              },
+              {
+                "children" : [
+                  {
+                    "title" : "Enumeration Cases",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "path" : "\/documentation\/euclid\/textalignment\/vertical-swift.enum\/baseline",
+                    "title" : "case baseline",
+                    "type" : "case"
+                  },
+                  {
+                    "path" : "\/documentation\/euclid\/textalignment\/vertical-swift.enum\/bottom",
+                    "title" : "case bottom",
+                    "type" : "case"
+                  },
+                  {
+                    "path" : "\/documentation\/euclid\/textalignment\/vertical-swift.enum\/center",
+                    "title" : "case center",
+                    "type" : "case"
+                  },
+                  {
+                    "path" : "\/documentation\/euclid\/textalignment\/vertical-swift.enum\/top",
+                    "title" : "case top",
+                    "type" : "case"
+                  },
+                  {
+                    "title" : "Initializers",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "path" : "\/documentation\/euclid\/textalignment\/vertical-swift.enum\/init(rawvalue:)",
+                    "title" : "init?(rawValue: String)",
+                    "type" : "init"
+                  },
+                  {
+                    "title" : "Instance Methods",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "path" : "\/documentation\/euclid\/textalignment\/vertical-swift.enum\/offset(miny:maxy:)",
+                    "title" : "func offset(minY: Double, maxY: Double) -> Double",
+                    "type" : "method"
+                  },
+                  {
+                    "title" : "Default Implementations",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "title" : "Operators",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/textalignment\/vertical-swift.enum\/!=(_:_:)",
+                        "title" : "static func != (borrowing Self, borrowing Self) -> Bool",
+                        "type" : "op"
+                      }
+                    ],
+                    "path" : "\/documentation\/euclid\/textalignment\/vertical-swift.enum\/equatable-implementations",
+                    "title" : "Equatable Implementations",
+                    "type" : "collection"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "title" : "Instance Properties",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/textalignment\/vertical-swift.enum\/hashvalue",
+                        "title" : "var hashValue: Int",
+                        "type" : "property"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/textalignment\/vertical-swift.enum\/rawattachmentvaluerepresentation",
+                        "title" : "var rawAttachmentValueRepresentation: CVAttachmentRawValue",
+                        "type" : "property"
+                      },
+                      {
+                        "title" : "Instance Methods",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/textalignment\/vertical-swift.enum\/hash(into:)",
+                        "title" : "func hash(into: inout Hasher)",
+                        "type" : "method"
+                      },
+                      {
+                        "title" : "Type Methods",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/textalignment\/vertical-swift.enum\/makefromrawattachmentvalue(_:)",
+                        "title" : "static func makeFromRawAttachmentValue(CVAttachmentRawValue) -> Self?",
+                        "type" : "method"
+                      }
+                    ],
+                    "path" : "\/documentation\/euclid\/textalignment\/vertical-swift.enum\/rawrepresentable-implementations",
+                    "title" : "RawRepresentable Implementations",
+                    "type" : "collection"
+                  }
+                ],
+                "path" : "\/documentation\/euclid\/textalignment\/vertical-swift.enum",
+                "title" : "TextAlignment.Vertical",
+                "type" : "enum"
+              },
+              {
+                "title" : "Default Implementations",
+                "type" : "groupMarker"
+              },
+              {
+                "children" : [
+                  {
+                    "title" : "Operators",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "path" : "\/documentation\/euclid\/textalignment\/!=(_:_:)",
+                    "title" : "static func != (borrowing Self, borrowing Self) -> Bool",
+                    "type" : "op"
+                  }
+                ],
+                "path" : "\/documentation\/euclid\/textalignment\/equatable-implementations",
+                "title" : "Equatable Implementations",
+                "type" : "collection"
+              }
+            ],
+            "path" : "\/documentation\/euclid\/textalignment",
+            "title" : "TextAlignment",
+            "type" : "struct"
+          },
+          {
             "title" : "Functions",
             "type" : "groupMarker"
           },
@@ -8338,6 +8825,44 @@
             ],
             "path" : "\/documentation\/euclid\/coregraphics",
             "title" : "CoreGraphics",
+            "type" : "extension"
+          },
+          {
+            "children" : [
+              {
+                "title" : "Extended Types",
+                "type" : "groupMarker"
+              },
+              {
+                "children" : [
+                  {
+                    "title" : "Extended Structures",
+                    "type" : "groupMarker"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "title" : "Type Properties",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/foundation\/nsattributedstring\/key\/euclidtextoffset",
+                        "title" : "static let euclidTextOffset: NSAttributedString.Key",
+                        "type" : "property"
+                      }
+                    ],
+                    "path" : "\/documentation\/euclid\/foundation\/nsattributedstring\/key",
+                    "title" : "NSAttributedString.Key",
+                    "type" : "extension"
+                  }
+                ],
+                "path" : "\/documentation\/euclid\/foundation\/nsattributedstring",
+                "title" : "NSAttributedString",
+                "type" : "extension"
+              }
+            ],
+            "path" : "\/documentation\/euclid\/foundation",
+            "title" : "Foundation",
             "type" : "extension"
           },
           {
@@ -8799,13 +9324,13 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/euclid\/swift\/collection\/text(_:along:offset:rotation:width:detail:iscancelled:)",
-                    "title" : "static func text(NSAttributedString, along: Path?, offset: Vector, rotation: Angle, width: Double?, detail: Int, isCancelled: Euclid.CancellationHandler) -> Self",
+                    "path" : "\/documentation\/euclid\/swift\/collection\/text(_:alignment:along:offset:rotation:width:stretchtofit:detail:iscancelled:)",
+                    "title" : "static func text(NSAttributedString, alignment: TextAlignment, along: Path?, offset: Vector, rotation: Angle, width: Double?, stretchToFit: Bool, detail: Int, isCancelled: Euclid.CancellationHandler) -> Self",
                     "type" : "method"
                   },
                   {
-                    "path" : "\/documentation\/euclid\/swift\/collection\/text(_:font:along:offset:rotation:width:detail:iscancelled:)",
-                    "title" : "static func text(String, font: CTFont?, along: Path?, offset: Vector, rotation: Angle, width: Double?, detail: Int, isCancelled: Euclid.CancellationHandler) -> Self",
+                    "path" : "\/documentation\/euclid\/swift\/collection\/text(_:font:alignment:along:offset:rotation:width:stretchtofit:detail:iscancelled:)",
+                    "title" : "static func text(String, font: CTFont?, alignment: TextAlignment, along: Path?, offset: Vector, rotation: Angle, width: Double?, stretchToFit: Bool, detail: Int, isCancelled: Euclid.CancellationHandler) -> Self",
                     "type" : "method"
                   }
                 ],
@@ -8820,13 +9345,13 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/euclid\/swift\/rangereplaceablecollection\/text(_:along:offset:rotation:width:detail:iscancelled:)",
-                    "title" : "static func text(NSAttributedString, along: Path?, offset: Vector, rotation: Angle, width: Double?, detail: Int, isCancelled: Euclid.CancellationHandler) -> Self",
+                    "path" : "\/documentation\/euclid\/swift\/rangereplaceablecollection\/text(_:alignment:along:offset:rotation:width:stretchtofit:detail:iscancelled:)",
+                    "title" : "static func text(NSAttributedString, alignment: TextAlignment, along: Path?, offset: Vector, rotation: Angle, width: Double?, stretchToFit: Bool, detail: Int, isCancelled: Euclid.CancellationHandler) -> Self",
                     "type" : "method"
                   },
                   {
-                    "path" : "\/documentation\/euclid\/swift\/rangereplaceablecollection\/text(_:font:along:offset:rotation:width:detail:iscancelled:)",
-                    "title" : "static func text(String, font: CTFont?, along: Path?, offset: Vector, rotation: Angle, width: Double?, detail: Int, isCancelled: Euclid.CancellationHandler) -> Self",
+                    "path" : "\/documentation\/euclid\/swift\/rangereplaceablecollection\/text(_:font:alignment:along:offset:rotation:width:stretchtofit:detail:iscancelled:)",
+                    "title" : "static func text(String, font: CTFont?, alignment: TextAlignment, along: Path?, offset: Vector, rotation: Angle, width: Double?, stretchToFit: Bool, detail: Int, isCancelled: Euclid.CancellationHandler) -> Self",
                     "type" : "method"
                   }
                 ],

@@ -67,8 +67,8 @@ A three-dimensional surface made from polygons.
 
 ### Creating Meshes from Text
 
-- ``Mesh/text(_:font:along:offset:rotation:width:stretchToFit:depth:detail:material:isCancelled:)``
-- ``Mesh/text(_:along:offset:rotation:width:stretchToFit:depth:detail:material:isCancelled:)``
+- ``Mesh/text(_:font:alignment:along:offset:rotation:width:stretchToFit:depth:detail:material:isCancelled:)``
+- ``Mesh/text(_:alignment:along:offset:rotation:width:stretchToFit:depth:detail:material:isCancelled:)``
 
 ### Creating Meshes from SceneKit Models
 

@@ -440,8 +440,8 @@
     {
       "anchor" : "Creating-Text-Paths",
       "identifiers" : [
-        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/text(_:font:along:offset:rotation:width:detail:color:isCancelled:)",
-        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/text(_:along:offset:rotation:width:detail:isCancelled:)"
+        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/text(_:font:alignment:along:offset:rotation:width:stretchToFit:detail:color:isCancelled:)",
+        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/text(_:alignment:along:offset:rotation:width:stretchToFit:detail:isCancelled:)"
       ],
       "title" : "Creating Text Paths"
     },
@@ -565,6 +565,7 @@
         "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/convexHull(of:isCancelled:)",
         "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/convexHull(of:normal:isCancelled:)-401vl",
         "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/convexHull(of:normal:isCancelled:)-57b56",
+        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/curve(_:detailAt:)",
         "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/difference(_:isCancelled:)",
         "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/intersection(_:isCancelled:)-swift.type.method",
         "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/minkowskiSum(of:isCancelled:)",
@@ -2175,6 +2176,86 @@
   "title" : "curve(_:detail:)",
   "type" : "topic",
   "url" : "\/documentation\/euclid\/path\/curve(_:detail:)"
+},
+"doc://com.charcoaldesign.Euclid/documentation/Euclid/Path/curve(_:detailAt:)": {
+  "abstract" : [
+    {
+      "text" : "Creates a quadratic Bézier spline with a detail level for each control point.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "curve"
+    },
+    {
+      "kind" : "text",
+      "text" : "(["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:6Euclid9PathPointV",
+      "text" : "PathPoint"
+    },
+    {
+      "kind" : "text",
+      "text" : "], "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "detailAt"
+    },
+    {
+      "kind" : "text",
+      "text" : ": ("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Si",
+      "text" : "Int"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Si",
+      "text" : "Int"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:6Euclid4PathV",
+      "text" : "Path"
+    }
+  ],
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/curve(_:detailAt:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "curve(_:detailAt:)",
+  "type" : "topic",
+  "url" : "\/documentation\/euclid\/path\/curve(_:detailat:)"
 },
 "doc://com.charcoaldesign.Euclid/documentation/Euclid/Path/difference(_:isCancelled:)": {
   "abstract" : [
@@ -6155,7 +6236,7 @@
   "type" : "topic",
   "url" : "\/documentation\/euclid\/path\/symmetricdifference(_:iscancelled:)-swift.type.method"
 },
-"doc://com.charcoaldesign.Euclid/documentation/Euclid/Path/text(_:along:offset:rotation:width:detail:isCancelled:)": {
+"doc://com.charcoaldesign.Euclid/documentation/Euclid/Path/text(_:alignment:along:offset:rotation:width:stretchToFit:detail:isCancelled:)": {
   "abstract" : [
     {
       "text" : "Creates an array of glyph contours from an attributed string.",
@@ -6207,6 +6288,23 @@
       "kind" : "typeIdentifier",
       "preciseIdentifier" : "c:objc(cs)NSAttributedString",
       "text" : "NSAttributedString"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "alignment"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:6Euclid13TextAlignmentV",
+      "text" : "TextAlignment"
     },
     {
       "kind" : "text",
@@ -6282,6 +6380,23 @@
     },
     {
       "kind" : "externalParam",
+      "text" : "stretchToFit"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
       "text" : "detail"
     },
     {
@@ -6324,14 +6439,14 @@
       "text" : "]"
     }
   ],
-  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/text(_:along:offset:rotation:width:detail:isCancelled:)",
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/text(_:alignment:along:offset:rotation:width:stretchToFit:detail:isCancelled:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "text(_:along:offset:rotation:width:detail:isCancelled:)",
+  "title" : "text(_:alignment:along:offset:rotation:width:stretchToFit:detail:isCancelled:)",
   "type" : "topic",
-  "url" : "\/documentation\/euclid\/path\/text(_:along:offset:rotation:width:detail:iscancelled:)"
+  "url" : "\/documentation\/euclid\/path\/text(_:alignment:along:offset:rotation:width:stretchtofit:detail:iscancelled:)"
 },
-"doc://com.charcoaldesign.Euclid/documentation/Euclid/Path/text(_:font:along:offset:rotation:width:detail:color:isCancelled:)": {
+"doc://com.charcoaldesign.Euclid/documentation/Euclid/Path/text(_:font:alignment:along:offset:rotation:width:stretchToFit:detail:color:isCancelled:)": {
   "abstract" : [
     {
       "text" : "Creates an array of glyph contours from a string and font you provide.",
@@ -6391,6 +6506,23 @@
     },
     {
       "kind" : "externalParam",
+      "text" : "alignment"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:6Euclid13TextAlignmentV",
+      "text" : "TextAlignment"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
       "text" : "along"
     },
     {
@@ -6456,6 +6588,23 @@
     {
       "kind" : "text",
       "text" : "?, "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "stretchToFit"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
     },
     {
       "kind" : "externalParam",
@@ -6518,12 +6667,12 @@
       "text" : "]"
     }
   ],
-  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/text(_:font:along:offset:rotation:width:detail:color:isCancelled:)",
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/text(_:font:alignment:along:offset:rotation:width:stretchToFit:detail:color:isCancelled:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "text(_:font:along:offset:rotation:width:detail:color:isCancelled:)",
+  "title" : "text(_:font:alignment:along:offset:rotation:width:stretchToFit:detail:color:isCancelled:)",
   "type" : "topic",
-  "url" : "\/documentation\/euclid\/path\/text(_:font:along:offset:rotation:width:detail:color:iscancelled:)"
+  "url" : "\/documentation\/euclid\/path\/text(_:font:alignment:along:offset:rotation:width:stretchtofit:detail:color:iscancelled:)"
 },
 "doc://com.charcoaldesign.Euclid/documentation/Euclid/Path/transformed(by:)": {
   "abstract" : [

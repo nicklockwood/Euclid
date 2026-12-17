@@ -83,6 +83,7 @@
   "relationshipsSections" : [
     {
       "identifiers" : [
+        "doc:\/\/com.charcoaldesign.Euclid\/s12CaseIterableP",
         "doc:\/\/com.charcoaldesign.Euclid\/Se",
         "doc:\/\/com.charcoaldesign.Euclid\/SE",
         "doc:\/\/com.charcoaldesign.Euclid\/SQ",
@@ -397,6 +398,11 @@
   "title" : "Path.WindingRule.nonZero",
   "type" : "topic",
   "url" : "\/documentation\/euclid\/path\/windingrule-swift.enum\/nonzero"
+},
+"doc://com.charcoaldesign.Euclid/s12CaseIterableP": {
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/s12CaseIterableP",
+  "title" : "Swift.CaseIterable",
+  "type" : "unresolvable"
 },
 "doc://com.charcoaldesign.Euclid/s16SendableMetatypeP": {
   "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/s16SendableMetatypeP",

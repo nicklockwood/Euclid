@@ -16,7 +16,7 @@ jobs:
     runs-on: macos-${{ matrix.macos }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v6
       - name: Build and Test
         run: |
           xcodebuild -scheme "Euclid" -sdk macosx clean build test -enableCodeCoverage YES -derivedDataPath Build/ -resultBundlePath Build/TestResults.xcresult
@@ -34,14 +34,16 @@ jobs:
           fi
       - name: Upload test failure diagnostics
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: test-results-macos-${{ matrix.macos }}
           path: Build/TestResults.xcresult
           if-no-files-found: ignore
       - name: Codecov
-        uses: codecov/codecov-action@v3
+        uses: codecov/codecov-action@v7
         with:
+          files: info.lcov
+          disable_search: true
           # the token is optional for a public repo, but including it anyway
           token: 2abe208f-c7d5-4c0d-aaf7-fa6994f1a78e
           env_vars: MD_APPLE_SDK_ROOT,RUNNER_OS,RUNNER_ARCH
@@ -50,7 +52,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v6
       - name: Select iOS simulator
         run: |
           device=$(xcrun simctl list devices available -j | python3 -c '
@@ -77,7 +79,7 @@ jobs:
             -only-testing:EuclidTests/PLYExportTests test
       - name: Upload test diagnostics
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: color-test-results-ios
           path: Build/ColorTests.xcresult
@@ -98,7 +100,7 @@ jobs:
       options: --cap-add=SYS_PTRACE --security-opt seccomp=unconfined --security-opt apparmor=unconfined
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v6
       - name: Build and Test
         run: swift test --enable-test-discovery
 

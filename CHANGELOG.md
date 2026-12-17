@@ -1,5 +1,18 @@
 # Change Log
 
+## [0.10.13](https://github.com/nicklockwood/Euclid/releases/tag/0.10.13) (2026-12-17)
+
+- Added optional horizontal and vertical alignment to all text methods
+- Added support for leading and trailing text alignment based on paragraph direction
+- Added a `stretchToFit` option for scaling text to fit the length of its guide path
+- Added per-run text offsets and honored Core Text run transforms when positioning glyphs
+- Added `Path.curve(_:detailAt:)` for controlling per-point sampling detail
+- Added `CaseIterable` conformance to `Path.WindingRule`, `Path.Alignment`, `Mesh.Faces` and `Mesh.WrapMode`
+- Switched `Path.Alignment`, `Mesh.Faces` and `Mesh.WrapMode` to string encoding
+- Fixed `Mesh.stroke()` losing vertex colors when reusing geometry for matching contours
+- Fixed `Mesh.lathe()` applying circumferential texture wrapping when `wrapMode` is `.none`
+- Fixed lines pointing against a plane's normal being incorrectly classified as parallel
+
 ## [0.10.12](https://github.com/nicklockwood/Euclid/releases/tag/0.10.12) (2026-12-10)
 
 - Added planar `Path.convexHull()` overloads for points and vertices

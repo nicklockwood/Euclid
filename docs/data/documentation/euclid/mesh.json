@@ -253,8 +253,8 @@
     {
       "anchor" : "Creating-Meshes-from-Text",
       "identifiers" : [
-        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/text(_:font:along:offset:rotation:width:depth:detail:material:isCancelled:)",
-        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/text(_:along:offset:rotation:width:depth:detail:material:isCancelled:)"
+        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/text(_:font:alignment:along:offset:rotation:width:stretchToFit:depth:detail:material:isCancelled:)",
+        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/text(_:alignment:along:offset:rotation:width:stretchToFit:depth:detail:material:isCancelled:)"
       ],
       "title" : "Creating Meshes from Text"
     },
@@ -12433,7 +12433,7 @@
   "type" : "topic",
   "url" : "\/documentation\/euclid\/mesh\/tessellate(maxsides:iscancelled:)"
 },
-"doc://com.charcoaldesign.Euclid/documentation/Euclid/Mesh/text(_:along:offset:rotation:width:depth:detail:material:isCancelled:)": {
+"doc://com.charcoaldesign.Euclid/documentation/Euclid/Mesh/text(_:alignment:along:offset:rotation:width:stretchToFit:depth:detail:material:isCancelled:)": {
   "abstract" : [
     {
       "text" : "Creates an extruded text model from an attributed string",
@@ -12469,6 +12469,23 @@
       "kind" : "typeIdentifier",
       "preciseIdentifier" : "c:objc(cs)NSAttributedString",
       "text" : "NSAttributedString"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "alignment"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:6Euclid13TextAlignmentV",
+      "text" : "TextAlignment"
     },
     {
       "kind" : "text",
@@ -12544,6 +12561,23 @@
     },
     {
       "kind" : "externalParam",
+      "text" : "stretchToFit"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
       "text" : "depth"
     },
     {
@@ -12616,14 +12650,14 @@
       "text" : "Mesh"
     }
   ],
-  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/text(_:along:offset:rotation:width:depth:detail:material:isCancelled:)",
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/text(_:alignment:along:offset:rotation:width:stretchToFit:depth:detail:material:isCancelled:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "text(_:along:offset:rotation:width:depth:detail:material:isCancelled:)",
+  "title" : "text(_:alignment:along:offset:rotation:width:stretchToFit:depth:detail:material:isCancelled:)",
   "type" : "topic",
-  "url" : "\/documentation\/euclid\/mesh\/text(_:along:offset:rotation:width:depth:detail:material:iscancelled:)"
+  "url" : "\/documentation\/euclid\/mesh\/text(_:alignment:along:offset:rotation:width:stretchtofit:depth:detail:material:iscancelled:)"
 },
-"doc://com.charcoaldesign.Euclid/documentation/Euclid/Mesh/text(_:font:along:offset:rotation:width:depth:detail:material:isCancelled:)": {
+"doc://com.charcoaldesign.Euclid/documentation/Euclid/Mesh/text(_:font:alignment:along:offset:rotation:width:stretchToFit:depth:detail:material:isCancelled:)": {
   "abstract" : [
     {
       "text" : "Creates an extruded text model from a string.",
@@ -12683,6 +12717,23 @@
     },
     {
       "kind" : "externalParam",
+      "text" : "alignment"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:6Euclid13TextAlignmentV",
+      "text" : "TextAlignment"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
       "text" : "along"
     },
     {
@@ -12748,6 +12799,23 @@
     {
       "kind" : "text",
       "text" : "?, "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "stretchToFit"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
     },
     {
       "kind" : "externalParam",
@@ -12823,12 +12891,12 @@
       "text" : "Mesh"
     }
   ],
-  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/text(_:font:along:offset:rotation:width:depth:detail:material:isCancelled:)",
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/text(_:font:alignment:along:offset:rotation:width:stretchToFit:depth:detail:material:isCancelled:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "text(_:font:along:offset:rotation:width:depth:detail:material:isCancelled:)",
+  "title" : "text(_:font:alignment:along:offset:rotation:width:stretchToFit:depth:detail:material:isCancelled:)",
   "type" : "topic",
-  "url" : "\/documentation\/euclid\/mesh\/text(_:font:along:offset:rotation:width:depth:detail:material:iscancelled:)"
+  "url" : "\/documentation\/euclid\/mesh\/text(_:font:alignment:along:offset:rotation:width:stretchtofit:depth:detail:material:iscancelled:)"
 },
 "doc://com.charcoaldesign.Euclid/documentation/Euclid/Mesh/transformed(by:)": {
   "abstract" : [

@@ -1485,7 +1485,7 @@
               "type" : "text"
             },
             {
-              "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/text(_:along:offset:rotation:width:detail:isCancelled:)",
+              "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/text(_:alignment:along:offset:rotation:width:stretchToFit:detail:isCancelled:)",
               "isActive" : true,
               "type" : "reference"
             },
@@ -1538,12 +1538,21 @@
               "type" : "text"
             },
             {
-              "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/text(_:font:along:offset:rotation:width:depth:detail:material:isCancelled:)",
+              "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/text(_:font:alignment:along:offset:rotation:width:stretchToFit:depth:detail:material:isCancelled:)",
               "isActive" : true,
               "type" : "reference"
             },
             {
-              "text" : " creates an extruded text mesh directly. Pass an ",
+              "text" : " creates an extruded text mesh directly. Use ",
+              "type" : "text"
+            },
+            {
+              "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/TextAlignment",
+              "isActive" : true,
+              "type" : "reference"
+            },
+            {
+              "text" : " to set the horizontal anchor for each line and the vertical anchor for the text block. Pass an ",
               "type" : "text"
             },
             {
@@ -1551,7 +1560,15 @@
               "type" : "codeVoice"
             },
             {
-              "text" : " path to either method to lay out the glyphs along that baseline.",
+              "text" : " path to lay out the glyphs along that baseline. Set ",
+              "type" : "text"
+            },
+            {
+              "code" : "stretchToFit: true",
+              "type" : "codeVoice"
+            },
+            {
+              "text" : " to scale each line uniformly to the path’s length.",
               "type" : "text"
             }
           ],
@@ -4151,7 +4168,7 @@
   "type" : "topic",
   "url" : "\/documentation\/euclid\/mesh\/symmetricdifference(_:iscancelled:)-swift.type.method"
 },
-"doc://com.charcoaldesign.Euclid/documentation/Euclid/Mesh/text(_:font:along:offset:rotation:width:depth:detail:material:isCancelled:)": {
+"doc://com.charcoaldesign.Euclid/documentation/Euclid/Mesh/text(_:font:alignment:along:offset:rotation:width:stretchToFit:depth:detail:material:isCancelled:)": {
   "abstract" : [
     {
       "text" : "Creates an extruded text model from a string.",
@@ -4208,6 +4225,23 @@
     {
       "kind" : "text",
       "text" : "?, "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "alignment"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:6Euclid13TextAlignmentV",
+      "text" : "TextAlignment"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
     },
     {
       "kind" : "externalParam",
@@ -4276,6 +4310,23 @@
     {
       "kind" : "text",
       "text" : "?, "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "stretchToFit"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
     },
     {
       "kind" : "externalParam",
@@ -4351,12 +4402,12 @@
       "text" : "Mesh"
     }
   ],
-  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/text(_:font:along:offset:rotation:width:depth:detail:material:isCancelled:)",
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/text(_:font:alignment:along:offset:rotation:width:stretchToFit:depth:detail:material:isCancelled:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "text(_:font:along:offset:rotation:width:depth:detail:material:isCancelled:)",
+  "title" : "text(_:font:alignment:along:offset:rotation:width:stretchToFit:depth:detail:material:isCancelled:)",
   "type" : "topic",
-  "url" : "\/documentation\/euclid\/mesh\/text(_:font:along:offset:rotation:width:depth:detail:material:iscancelled:)"
+  "url" : "\/documentation\/euclid\/mesh\/text(_:font:alignment:along:offset:rotation:width:stretchtofit:depth:detail:material:iscancelled:)"
 },
 "doc://com.charcoaldesign.Euclid/documentation/Euclid/Mesh/union(_:isCancelled:)-swift.method": {
   "abstract" : [
@@ -5224,7 +5275,7 @@
   "type" : "topic",
   "url" : "\/documentation\/euclid\/path\/square(size:color:)"
 },
-"doc://com.charcoaldesign.Euclid/documentation/Euclid/Path/text(_:along:offset:rotation:width:detail:isCancelled:)": {
+"doc://com.charcoaldesign.Euclid/documentation/Euclid/Path/text(_:alignment:along:offset:rotation:width:stretchToFit:detail:isCancelled:)": {
   "abstract" : [
     {
       "text" : "Creates an array of glyph contours from an attributed string.",
@@ -5276,6 +5327,23 @@
       "kind" : "typeIdentifier",
       "preciseIdentifier" : "c:objc(cs)NSAttributedString",
       "text" : "NSAttributedString"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "alignment"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:6Euclid13TextAlignmentV",
+      "text" : "TextAlignment"
     },
     {
       "kind" : "text",
@@ -5351,6 +5419,23 @@
     },
     {
       "kind" : "externalParam",
+      "text" : "stretchToFit"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
       "text" : "detail"
     },
     {
@@ -5393,12 +5478,12 @@
       "text" : "]"
     }
   ],
-  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/text(_:along:offset:rotation:width:detail:isCancelled:)",
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/text(_:alignment:along:offset:rotation:width:stretchToFit:detail:isCancelled:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "text(_:along:offset:rotation:width:detail:isCancelled:)",
+  "title" : "text(_:alignment:along:offset:rotation:width:stretchToFit:detail:isCancelled:)",
   "type" : "topic",
-  "url" : "\/documentation\/euclid\/path\/text(_:along:offset:rotation:width:detail:iscancelled:)"
+  "url" : "\/documentation\/euclid\/path\/text(_:alignment:along:offset:rotation:width:stretchtofit:detail:iscancelled:)"
 },
 "doc://com.charcoaldesign.Euclid/documentation/Euclid/PathPoint": {
   "abstract" : [
@@ -5518,6 +5603,40 @@
   "title" : "Rendering Meshes",
   "type" : "topic",
   "url" : "\/documentation\/euclid\/renderingmeshes"
+},
+"doc://com.charcoaldesign.Euclid/documentation/Euclid/TextAlignment": {
+  "abstract" : [
+    {
+      "text" : "The anchor for horizontal lines and the vertical position of a text block.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "TextAlignment"
+    }
+  ],
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/TextAlignment",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "TextAlignment"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "TextAlignment",
+  "type" : "topic",
+  "url" : "\/documentation\/euclid\/textalignment"
 },
 "https://developer.apple.com/fonts/TrueType-Reference-Manual/RM01/Chap1.html": {
   "identifier" : "https:\/\/developer.apple.com\/fonts\/TrueType-Reference-Manual\/RM01\/Chap1.html",

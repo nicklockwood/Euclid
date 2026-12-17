@@ -83,10 +83,14 @@
   "relationshipsSections" : [
     {
       "identifiers" : [
+        "doc:\/\/com.charcoaldesign.Euclid\/s12CaseIterableP",
+        "doc:\/\/com.charcoaldesign.Euclid\/s8CopyableP",
         "doc:\/\/com.charcoaldesign.Euclid\/Se",
         "doc:\/\/com.charcoaldesign.Euclid\/SE",
         "doc:\/\/com.charcoaldesign.Euclid\/SQ",
+        "doc:\/\/com.charcoaldesign.Euclid\/s9EscapableP",
         "doc:\/\/com.charcoaldesign.Euclid\/SH",
+        "doc:\/\/com.charcoaldesign.Euclid\/SY",
         "doc:\/\/com.charcoaldesign.Euclid\/s8SendableP",
         "doc:\/\/com.charcoaldesign.Euclid\/s16SendableMetatypeP"
       ],
@@ -118,7 +122,7 @@
       "anchor" : "Initializers",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/Alignment\/init(from:)"
+        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/Alignment\/init(rawValue:)"
       ],
       "title" : "Initializers"
     },
@@ -126,7 +130,9 @@
       "anchor" : "Default-Implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/Alignment\/Equatable-Implementations"
+        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/Alignment\/Decodable-Implementations",
+        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/Alignment\/Equatable-Implementations",
+        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/Alignment\/RawRepresentable-Implementations"
       ],
       "title" : "Default Implementations"
     }
@@ -158,6 +164,11 @@
 "doc://com.charcoaldesign.Euclid/SQ": {
   "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/SQ",
   "title" : "Swift.Equatable",
+  "type" : "unresolvable"
+},
+"doc://com.charcoaldesign.Euclid/SY": {
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/SY",
+  "title" : "Swift.RawRepresentable",
   "type" : "unresolvable"
 },
 "doc://com.charcoaldesign.Euclid/Se": {
@@ -247,6 +258,17 @@
   "type" : "topic",
   "url" : "\/documentation\/euclid\/path\/alignment"
 },
+"doc://com.charcoaldesign.Euclid/documentation/Euclid/Path/Alignment/Decodable-Implementations": {
+  "abstract" : [
+
+  ],
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/Alignment\/Decodable-Implementations",
+  "kind" : "article",
+  "role" : "collectionGroup",
+  "title" : "Decodable Implementations",
+  "type" : "topic",
+  "url" : "\/documentation\/euclid\/path\/alignment\/decodable-implementations"
+},
 "doc://com.charcoaldesign.Euclid/documentation/Euclid/Path/Alignment/Equatable-Implementations": {
   "abstract" : [
 
@@ -257,6 +279,17 @@
   "title" : "Equatable Implementations",
   "type" : "topic",
   "url" : "\/documentation\/euclid\/path\/alignment\/equatable-implementations"
+},
+"doc://com.charcoaldesign.Euclid/documentation/Euclid/Path/Alignment/RawRepresentable-Implementations": {
+  "abstract" : [
+
+  ],
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/Alignment\/RawRepresentable-Implementations",
+  "kind" : "article",
+  "role" : "collectionGroup",
+  "title" : "RawRepresentable Implementations",
+  "type" : "topic",
+  "url" : "\/documentation\/euclid\/path\/alignment\/rawrepresentable-implementations"
 },
 "doc://com.charcoaldesign.Euclid/documentation/Euclid/Path/Alignment/axis": {
   "abstract" : [
@@ -322,7 +355,7 @@
   "type" : "topic",
   "url" : "\/documentation\/euclid\/path\/alignment\/default"
 },
-"doc://com.charcoaldesign.Euclid/documentation/Euclid/Path/Alignment/init(from:)": {
+"doc://com.charcoaldesign.Euclid/documentation/Euclid/Path/Alignment/init(rawValue:)": {
   "abstract" : [
 
   ],
@@ -333,36 +366,32 @@
     },
     {
       "kind" : "text",
-      "text" : "("
+      "text" : "?("
     },
     {
       "kind" : "externalParam",
-      "text" : "from"
+      "text" : "rawValue"
     },
     {
       "kind" : "text",
-      "text" : ": any "
+      "text" : ": "
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:s7DecoderP",
-      "text" : "Decoder"
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
     },
     {
       "kind" : "text",
-      "text" : ") "
-    },
-    {
-      "kind" : "keyword",
-      "text" : "throws"
+      "text" : ")"
     }
   ],
-  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/Alignment\/init(from:)",
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Path\/Alignment\/init(rawValue:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "init(from:)",
+  "title" : "init(rawValue:)",
   "type" : "topic",
-  "url" : "\/documentation\/euclid\/path\/alignment\/init(from:)"
+  "url" : "\/documentation\/euclid\/path\/alignment\/init(rawvalue:)"
 },
 "doc://com.charcoaldesign.Euclid/documentation/Euclid/Path/Alignment/tangent": {
   "abstract" : [
@@ -392,14 +421,29 @@
   "type" : "topic",
   "url" : "\/documentation\/euclid\/path\/alignment\/tangent"
 },
+"doc://com.charcoaldesign.Euclid/s12CaseIterableP": {
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/s12CaseIterableP",
+  "title" : "Swift.CaseIterable",
+  "type" : "unresolvable"
+},
 "doc://com.charcoaldesign.Euclid/s16SendableMetatypeP": {
   "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/s16SendableMetatypeP",
   "title" : "Swift.SendableMetatype",
   "type" : "unresolvable"
 },
+"doc://com.charcoaldesign.Euclid/s8CopyableP": {
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/s8CopyableP",
+  "title" : "Swift.Copyable",
+  "type" : "unresolvable"
+},
 "doc://com.charcoaldesign.Euclid/s8SendableP": {
   "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/s8SendableP",
   "title" : "Swift.Sendable",
+  "type" : "unresolvable"
+},
+"doc://com.charcoaldesign.Euclid/s9EscapableP": {
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/s9EscapableP",
+  "title" : "Swift.Escapable",
   "type" : "unresolvable"
 }
 }

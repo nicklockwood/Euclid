@@ -83,10 +83,14 @@
   "relationshipsSections" : [
     {
       "identifiers" : [
+        "doc:\/\/com.charcoaldesign.Euclid\/s12CaseIterableP",
+        "doc:\/\/com.charcoaldesign.Euclid\/s8CopyableP",
         "doc:\/\/com.charcoaldesign.Euclid\/Se",
         "doc:\/\/com.charcoaldesign.Euclid\/SE",
         "doc:\/\/com.charcoaldesign.Euclid\/SQ",
+        "doc:\/\/com.charcoaldesign.Euclid\/s9EscapableP",
         "doc:\/\/com.charcoaldesign.Euclid\/SH",
+        "doc:\/\/com.charcoaldesign.Euclid\/SY",
         "doc:\/\/com.charcoaldesign.Euclid\/s8SendableP",
         "doc:\/\/com.charcoaldesign.Euclid\/s16SendableMetatypeP"
       ],
@@ -135,7 +139,7 @@
       "anchor" : "Initializers",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/Faces\/init(from:)"
+        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/Faces\/init(rawValue:)"
       ],
       "title" : "Initializers"
     },
@@ -143,7 +147,9 @@
       "anchor" : "Default-Implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/Faces\/Equatable-Implementations"
+        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/Faces\/Decodable-Implementations",
+        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/Faces\/Equatable-Implementations",
+        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/Faces\/RawRepresentable-Implementations"
       ],
       "title" : "Default Implementations"
     }
@@ -175,6 +181,11 @@
 "doc://com.charcoaldesign.Euclid/SQ": {
   "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/SQ",
   "title" : "Swift.Equatable",
+  "type" : "unresolvable"
+},
+"doc://com.charcoaldesign.Euclid/SY": {
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/SY",
+  "title" : "Swift.RawRepresentable",
   "type" : "unresolvable"
 },
 "doc://com.charcoaldesign.Euclid/Se": {
@@ -264,6 +275,17 @@
   "type" : "topic",
   "url" : "\/documentation\/euclid\/mesh\/faces"
 },
+"doc://com.charcoaldesign.Euclid/documentation/Euclid/Mesh/Faces/Decodable-Implementations": {
+  "abstract" : [
+
+  ],
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/Faces\/Decodable-Implementations",
+  "kind" : "article",
+  "role" : "collectionGroup",
+  "title" : "Decodable Implementations",
+  "type" : "topic",
+  "url" : "\/documentation\/euclid\/mesh\/faces\/decodable-implementations"
+},
 "doc://com.charcoaldesign.Euclid/documentation/Euclid/Mesh/Faces/Equatable-Implementations": {
   "abstract" : [
 
@@ -274,6 +296,17 @@
   "title" : "Equatable Implementations",
   "type" : "topic",
   "url" : "\/documentation\/euclid\/mesh\/faces\/equatable-implementations"
+},
+"doc://com.charcoaldesign.Euclid/documentation/Euclid/Mesh/Faces/RawRepresentable-Implementations": {
+  "abstract" : [
+
+  ],
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/Faces\/RawRepresentable-Implementations",
+  "kind" : "article",
+  "role" : "collectionGroup",
+  "title" : "RawRepresentable Implementations",
+  "type" : "topic",
+  "url" : "\/documentation\/euclid\/mesh\/faces\/rawrepresentable-implementations"
 },
 "doc://com.charcoaldesign.Euclid/documentation/Euclid/Mesh/Faces/back": {
   "abstract" : [
@@ -387,7 +420,7 @@
   "type" : "topic",
   "url" : "\/documentation\/euclid\/mesh\/faces\/frontandback"
 },
-"doc://com.charcoaldesign.Euclid/documentation/Euclid/Mesh/Faces/init(from:)": {
+"doc://com.charcoaldesign.Euclid/documentation/Euclid/Mesh/Faces/init(rawValue:)": {
   "abstract" : [
 
   ],
@@ -398,36 +431,32 @@
     },
     {
       "kind" : "text",
-      "text" : "("
+      "text" : "?("
     },
     {
       "kind" : "externalParam",
-      "text" : "from"
+      "text" : "rawValue"
     },
     {
       "kind" : "text",
-      "text" : ": any "
+      "text" : ": "
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:s7DecoderP",
-      "text" : "Decoder"
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
     },
     {
       "kind" : "text",
-      "text" : ") "
-    },
-    {
-      "kind" : "keyword",
-      "text" : "throws"
+      "text" : ")"
     }
   ],
-  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/Faces\/init(from:)",
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Mesh\/Faces\/init(rawValue:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "init(from:)",
+  "title" : "init(rawValue:)",
   "type" : "topic",
-  "url" : "\/documentation\/euclid\/mesh\/faces\/init(from:)"
+  "url" : "\/documentation\/euclid\/mesh\/faces\/init(rawvalue:)"
 },
 "doc://com.charcoaldesign.Euclid/documentation/Euclid/Mesh/WrapMode": {
   "abstract" : [
@@ -1413,14 +1442,29 @@
   "type" : "topic",
   "url" : "\/documentation\/euclid\/mesh\/sphere(radius:slices:stacks:poledetail:faces:wrapmode:material:iscancelled:)"
 },
+"doc://com.charcoaldesign.Euclid/s12CaseIterableP": {
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/s12CaseIterableP",
+  "title" : "Swift.CaseIterable",
+  "type" : "unresolvable"
+},
 "doc://com.charcoaldesign.Euclid/s16SendableMetatypeP": {
   "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/s16SendableMetatypeP",
   "title" : "Swift.SendableMetatype",
   "type" : "unresolvable"
 },
+"doc://com.charcoaldesign.Euclid/s8CopyableP": {
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/s8CopyableP",
+  "title" : "Swift.Copyable",
+  "type" : "unresolvable"
+},
 "doc://com.charcoaldesign.Euclid/s8SendableP": {
   "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/s8SendableP",
   "title" : "Swift.Sendable",
+  "type" : "unresolvable"
+},
+"doc://com.charcoaldesign.Euclid/s9EscapableP": {
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/s9EscapableP",
+  "title" : "Swift.Escapable",
   "type" : "unresolvable"
 }
 }

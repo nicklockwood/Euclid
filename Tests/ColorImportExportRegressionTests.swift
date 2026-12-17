@@ -9,19 +9,24 @@
 @testable import Euclid
 import Foundation
 import XCTest
+
 #if canImport(FoundationXML)
 import FoundationXML
 #endif
+
 #if canImport(ModelIO)
 @preconcurrency import ModelIO
 #endif
+
 #if canImport(SceneKit)
 import Metal
 import SceneKit
 #endif
+
 #if canImport(RealityKit)
 import RealityKit
 #endif
+
 #if canImport(ImageIO)
 import ImageIO
 #endif
@@ -37,6 +42,7 @@ final class ColorImportExportRegressionTests: XCTestCase {
         Color(red: 0.18, green: 0.18, blue: 0.18, alpha: 0.5),
         Color(red: 1, green: 0, blue: 0.5, alpha: 0.25),
     ]
+
     // IEC sRGB transfer function applied to the swatches above (alpha is never gamma encoded).
     private let linearSwatches = [
         Color(red: 0, green: 0, blue: 0, alpha: 0),
@@ -46,6 +52,7 @@ final class ColorImportExportRegressionTests: XCTestCase {
         Color(red: 0.02721178095, green: 0.02721178095, blue: 0.02721178095, alpha: 0.5),
         Color(red: 1, green: 0, blue: 0.2140411405, alpha: 0.25),
     ]
+
     private var directory: URL!
     private var retainArtifacts = false
 
@@ -96,8 +103,12 @@ final class ColorImportExportRegressionTests: XCTestCase {
     }
 
     private func assertColor(
-        _ actual: Color, _ expected: Color, accuracy: Double = 1e-6,
-        _ context: String, file: StaticString = #filePath, line: UInt = #line
+        _ actual: Color,
+        _ expected: Color,
+        accuracy: Double = 1e-6,
+        _ context: String,
+        file: StaticString = #filePath,
+        line: UInt = #line
     ) {
         let actualValues = [actual.red, actual.green, actual.blue, actual.alpha]
         let expectedValues = [expected.red, expected.green, expected.blue, expected.alpha]
@@ -120,7 +131,11 @@ final class ColorImportExportRegressionTests: XCTestCase {
     }
 
     private func assertVertexColors(
-        _ actual: Mesh, _ expected: Mesh, accuracy: Double, context: String, issue: String? = nil
+        _ actual: Mesh,
+        _ expected: Mesh,
+        accuracy: Double,
+        context: String,
+        issue: String? = nil
     ) throws {
         XCTAssertFalse(actual.isEmpty, context)
         XCTAssertEqual(actual.bounds, expected.bounds, accuracy: 1e-6, context)
@@ -442,8 +457,10 @@ final class ColorImportExportRegressionTests: XCTestCase {
             )
             if format == "usda" {
                 let text = try String(contentsOf: url, encoding: .utf8)
-                let line = try XCTUnwrap(text.components(separatedBy: "\n")
-                    .first { $0.contains("primvars:displayColor =") })
+                let line = try XCTUnwrap(
+                    text.components(separatedBy: "\n")
+                        .first { $0.contains("primvars:displayColor =") }
+                )
                 let body = try XCTUnwrap(line.components(separatedBy: "=").last)
                 let values = body.split { "[](), ".contains($0) }.compactMap(Double.init)
                 XCTAssertEqual(values.count, 24 * 3)
@@ -507,15 +524,19 @@ final class ColorImportExportRegressionTests: XCTestCase {
                 ($0 as? XMLElement)?.attribute(forName: "material")?.stringValue == symbol
             })
             let indices = try XCTUnwrap(primitive.nodes(forXPath: "./*[local-name()='p']").first?.stringValue)
-            let vertexIndex = try XCTUnwrap(indices.split(whereSeparator: { $0.isWhitespace }).first
-                .flatMap { Int($0) })
-            let vertexURL = try XCTUnwrap(primitive
-                .nodes(forXPath: "./*[local-name()='input'][@semantic='VERTEX']/@source").first?.stringValue)
+            let vertexIndex = try XCTUnwrap(
+                indices.split(whereSeparator: { $0.isWhitespace }).first.flatMap { Int($0) }
+            )
+            let vertexURL = try XCTUnwrap(
+                primitive.nodes(forXPath: "./*[local-name()='input'][@semantic='VERTEX']/@source").first?.stringValue
+            )
             let vertexSource = try XCTUnwrap(vertices.first {
                 ($0 as? XMLElement)?.attribute(forName: "id")?.stringValue == String(vertexURL.dropFirst())
             })
-            let positionURL = try XCTUnwrap(vertexSource
-                .nodes(forXPath: "./*[local-name()='input'][@semantic='POSITION']/@source").first?.stringValue)
+            let positionURL = try XCTUnwrap(
+                vertexSource.nodes(forXPath: "./*[local-name()='input'][@semantic='POSITION']/@source")
+                    .first?.stringValue
+            )
             let positions = try XCTUnwrap(sources.first {
                 ($0 as? XMLElement)?.attribute(forName: "id")?.stringValue == String(positionURL.dropFirst())
             })
@@ -531,18 +552,21 @@ final class ColorImportExportRegressionTests: XCTestCase {
             let material = try XCTUnwrap(materials.first {
                 ($0 as? XMLElement)?.attribute(forName: "id")?.stringValue == String(target.dropFirst())
             })
-            let effectURL = try XCTUnwrap(material.nodes(forXPath: "./*[local-name()='instance_effect']/@url").first?
-                .stringValue)
+            let effectURL = try XCTUnwrap(
+                material.nodes(forXPath: "./*[local-name()='instance_effect']/@url").first?.stringValue
+            )
             let effect = try XCTUnwrap(effects.first {
                 ($0 as? XMLElement)?.attribute(forName: "id")?.stringValue == String(effectURL.dropFirst())
             })
-            let colorText = try XCTUnwrap(effect.nodes(forXPath: ".//*[local-name()='diffuse']/*[local-name()='color']")
-                .first?.stringValue)
+            let colorText = try XCTUnwrap(
+                effect.nodes(forXPath: ".//*[local-name()='diffuse']/*[local-name()='color']").first?.stringValue
+            )
             let color =
                 try XCTUnwrap(Color(colorText.split(whereSeparator: { $0.isWhitespace }).compactMap { Double($0) }))
             assertColor(color, swatches[index], "Collada authored material RGBA")
-            let opacity = try XCTUnwrap(effect
-                .nodes(forXPath: ".//*[local-name()='transparency']/*[local-name()='float']").first?.stringValue)
+            let opacity = try XCTUnwrap(
+                effect.nodes(forXPath: ".//*[local-name()='transparency']/*[local-name()='float']").first?.stringValue
+            )
             XCTAssertEqual(Double(opacity), 1, "Diffuse alpha must not be applied twice")
         }
         XCTAssertEqual(seen, Set(swatches.indices))
@@ -894,7 +918,10 @@ final class ColorImportExportRegressionTests: XCTestCase {
 
     @MainActor
     private func auditUSDColorSpace(
-        name: String, text: String, expected: Color, textured: Bool
+        name: String,
+        text: String,
+        expected: Color,
+        textured: Bool
     ) throws -> [[String: Any]] {
         let url = directory.appendingPathComponent("\(name).usda")
         try text.write(to: url, atomically: true, encoding: .utf8)
@@ -1146,7 +1173,11 @@ final class ColorImportExportRegressionTests: XCTestCase {
 
     @MainActor
     private func checkIndependentRenderedAppearance(
-        format: String, textured: Bool, opacityChannel: String? = nil, opacity: Double? = nil, dissolve: Double = 1,
+        format: String,
+        textured: Bool,
+        opacityChannel: String? = nil,
+        opacity: Double? = nil,
+        dissolve: Double = 1,
         modelIO: Bool = false
     ) throws {
         let url = try independentFixture(

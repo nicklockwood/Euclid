@@ -98,8 +98,10 @@ final class OFFTests: XCTestCase {
                 material as? Color == color ? "paint" : nil
             })
             XCTAssertTrue(imported.polygons.allSatisfy { $0.material as? String == "paint" })
-            XCTAssertTrue(imported.polygons.flatMap(\.vertices)
-                .allSatisfy { $0.color == (ext == "coff" ? color : .white) })
+            XCTAssertTrue(
+                imported.polygons.flatMap(\.vertices)
+                    .allSatisfy { $0.color == (ext == "coff" ? color : .white) }
+            )
         }
     }
 

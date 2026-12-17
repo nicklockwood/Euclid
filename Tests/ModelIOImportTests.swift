@@ -260,8 +260,9 @@ final class ModelIOImportTests: XCTestCase {
         XCTAssertEqual(texture.dimensions, [1, 1])
         #if canImport(SceneKit)
         let contents = try XCTUnwrap(SCNGeometry(mesh).materials.first?.diffuse.contents)
-        XCTAssertTrue(contents is MDLTexture || contents is OSImage || CFGetTypeID(contents as CFTypeRef) == CGImage
-            .typeID)
+        XCTAssertTrue(
+            contents is MDLTexture || contents is OSImage || CFGetTypeID(contents as CFTypeRef) == CGImage.typeID
+        )
         #endif
     }
 

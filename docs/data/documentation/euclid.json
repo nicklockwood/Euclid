@@ -192,7 +192,8 @@
         "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/MiterLimit",
         "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/OFFTextOptions",
         "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/STLBinaryOptions",
-        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/STLTextOptions"
+        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/STLTextOptions",
+        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/TextAlignment"
       ],
       "title" : "Structures"
     },
@@ -229,6 +230,7 @@
         "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/AppKit",
         "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/CoreFoundation",
         "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/CoreGraphics",
+        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Foundation",
         "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/ModelIO",
         "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/QuartzCore",
         "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/RealityFoundation",
@@ -491,6 +493,17 @@
   "title" : "CoreGraphics",
   "type" : "topic",
   "url" : "\/documentation\/euclid\/coregraphics"
+},
+"doc://com.charcoaldesign.Euclid/documentation/Euclid/Foundation": {
+  "abstract" : [
+
+  ],
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Foundation",
+  "kind" : "symbol",
+  "role" : "collection",
+  "title" : "Foundation",
+  "type" : "topic",
+  "url" : "\/documentation\/euclid\/foundation"
 },
 "doc://com.charcoaldesign.Euclid/documentation/Euclid/Interpolatable": {
   "abstract" : [
@@ -1206,6 +1219,40 @@
   "title" : "Swift",
   "type" : "topic",
   "url" : "\/documentation\/euclid\/swift"
+},
+"doc://com.charcoaldesign.Euclid/documentation/Euclid/TextAlignment": {
+  "abstract" : [
+    {
+      "text" : "The anchor for horizontal lines and the vertical position of a text block.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "TextAlignment"
+    }
+  ],
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/TextAlignment",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "TextAlignment"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "TextAlignment",
+  "type" : "topic",
+  "url" : "\/documentation\/euclid\/textalignment"
 },
 "doc://com.charcoaldesign.Euclid/documentation/Euclid/Transform": {
   "abstract" : [

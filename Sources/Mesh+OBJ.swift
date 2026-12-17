@@ -210,9 +210,8 @@ private extension StringLines {
             try skipBlankLinesAndComments(isCancelled: isCancelled)
             guard let line = popFirst() else { return nil }
 
-            var parts = ArraySlice(line
-                .components(separatedBy: .whitespaces)
-                .filter { !$0.isEmpty }
+            var parts = ArraySlice(
+                line.components(separatedBy: .whitespaces).filter { !$0.isEmpty }
             )
 
             func readVector() -> Vector {

@@ -125,8 +125,8 @@
       "anchor" : "Type-Methods",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Swift\/Collection\/text(_:along:offset:rotation:width:detail:isCancelled:)",
-        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Swift\/Collection\/text(_:font:along:offset:rotation:width:detail:isCancelled:)"
+        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Swift\/Collection\/text(_:alignment:along:offset:rotation:width:stretchToFit:detail:isCancelled:)",
+        "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Swift\/Collection\/text(_:font:alignment:along:offset:rotation:width:stretchToFit:detail:isCancelled:)"
       ],
       "title" : "Type Methods"
     }
@@ -769,7 +769,7 @@
   "type" : "topic",
   "url" : "\/documentation\/euclid\/swift\/collection\/split(along:)"
 },
-"doc://com.charcoaldesign.Euclid/documentation/Euclid/Swift/Collection/text(_:along:offset:rotation:width:detail:isCancelled:)": {
+"doc://com.charcoaldesign.Euclid/documentation/Euclid/Swift/Collection/text(_:alignment:along:offset:rotation:width:stretchToFit:detail:isCancelled:)": {
   "abstract" : [
     {
       "text" : "Creates an array of glyph contours from an attributed string.",
@@ -837,6 +837,23 @@
       "kind" : "typeIdentifier",
       "preciseIdentifier" : "c:objc(cs)NSAttributedString",
       "text" : "NSAttributedString"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "alignment"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:6Euclid13TextAlignmentV",
+      "text" : "TextAlignment"
     },
     {
       "kind" : "text",
@@ -912,6 +929,23 @@
     },
     {
       "kind" : "externalParam",
+      "text" : "stretchToFit"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
       "text" : "detail"
     },
     {
@@ -953,14 +987,14 @@
       "text" : "Self"
     }
   ],
-  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Swift\/Collection\/text(_:along:offset:rotation:width:detail:isCancelled:)",
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Swift\/Collection\/text(_:alignment:along:offset:rotation:width:stretchToFit:detail:isCancelled:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "text(_:along:offset:rotation:width:detail:isCancelled:)",
+  "title" : "text(_:alignment:along:offset:rotation:width:stretchToFit:detail:isCancelled:)",
   "type" : "topic",
-  "url" : "\/documentation\/euclid\/swift\/collection\/text(_:along:offset:rotation:width:detail:iscancelled:)"
+  "url" : "\/documentation\/euclid\/swift\/collection\/text(_:alignment:along:offset:rotation:width:stretchtofit:detail:iscancelled:)"
 },
-"doc://com.charcoaldesign.Euclid/documentation/Euclid/Swift/Collection/text(_:font:along:offset:rotation:width:detail:isCancelled:)": {
+"doc://com.charcoaldesign.Euclid/documentation/Euclid/Swift/Collection/text(_:font:alignment:along:offset:rotation:width:stretchToFit:detail:isCancelled:)": {
   "abstract" : [
     {
       "text" : "Creates an array of glyph contours from a string and font you provide.",
@@ -1052,6 +1086,23 @@
     },
     {
       "kind" : "externalParam",
+      "text" : "alignment"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:6Euclid13TextAlignmentV",
+      "text" : "TextAlignment"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
       "text" : "along"
     },
     {
@@ -1120,6 +1171,23 @@
     },
     {
       "kind" : "externalParam",
+      "text" : "stretchToFit"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
       "text" : "detail"
     },
     {
@@ -1161,12 +1229,12 @@
       "text" : "Self"
     }
   ],
-  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Swift\/Collection\/text(_:font:along:offset:rotation:width:detail:isCancelled:)",
+  "identifier" : "doc:\/\/com.charcoaldesign.Euclid\/documentation\/Euclid\/Swift\/Collection\/text(_:font:alignment:along:offset:rotation:width:stretchToFit:detail:isCancelled:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "text(_:font:along:offset:rotation:width:detail:isCancelled:)",
+  "title" : "text(_:font:alignment:along:offset:rotation:width:stretchToFit:detail:isCancelled:)",
   "type" : "topic",
-  "url" : "\/documentation\/euclid\/swift\/collection\/text(_:font:along:offset:rotation:width:detail:iscancelled:)"
+  "url" : "\/documentation\/euclid\/swift\/collection\/text(_:font:alignment:along:offset:rotation:width:stretchtofit:detail:iscancelled:)"
 }
 }
 }

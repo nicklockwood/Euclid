@@ -42,8 +42,7 @@ let chamfered = square.inset(by: -1, miterLimit: 1)
 
 ### Creating Text Paths
 
-- ``Path/text(_:font:along:offset:rotation:width:stretchToFit:detail:color:isCancelled:)``
-- ``Path/text(_:along:offset:rotation:width:stretchToFit:detail:isCancelled:)``
+- ``Path/text(_:font:alignment:along:offset:rotation:width:stretchToFit:detail:color:isCancelled:)``
 - ``Path/text(_:alignment:along:offset:rotation:width:stretchToFit:detail:isCancelled:)``
 
 ### Path Properties

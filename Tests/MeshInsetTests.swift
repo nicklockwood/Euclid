@@ -118,9 +118,11 @@ final class MeshInsetTests: XCTestCase {
         let expectedCapArea = expected.polygons.filter {
             abs($0.plane.normal.z) > 0.5
         }.surfaceArea
-        let topCounter = try XCTUnwrap(shape.subpaths
-            .filter { $0.flattened().points.vectorArea.z > 0 }
-            .max { $0.bounds.max.y < $1.bounds.max.y })
+        let topCounter = try XCTUnwrap(
+            shape.subpaths
+                .filter { $0.flattened().points.vectorArea.z > 0 }
+                .max { $0.bounds.max.y < $1.bounds.max.y }
+        )
         let upperOuterHoleEdges = mesh.polygons.holeEdges.filter {
             $0.start.lerp($0.end, 0.5).y > topCounter.bounds.max.y
         }

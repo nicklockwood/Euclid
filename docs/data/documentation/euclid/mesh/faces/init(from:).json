@@ -28,6 +28,7 @@
   },
   "kind" : "symbol",
   "metadata" : {
+    "extendedModule" : "Euclid",
     "externalID" : "s:6Euclid4MeshV5FacesO4fromAEs7Decoder_p_tKcfc",
     "fragments" : [
       {
@@ -44,7 +45,7 @@
       },
       {
         "kind" : "text",
-        "text" : ": any "
+        "text" : ": "
       },
       {
         "kind" : "typeIdentifier",
@@ -103,7 +104,7 @@
             },
             {
               "kind" : "text",
-              "text" : ": any "
+              "text" : ": "
             },
             {
               "kind" : "typeIdentifier",
@@ -247,7 +248,7 @@
     },
     {
       "kind" : "text",
-      "text" : ": any "
+      "text" : ": "
     },
     {
       "kind" : "typeIdentifier",
