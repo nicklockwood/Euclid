@@ -82,6 +82,11 @@ import UIKit
 import AppKit
 #endif
 
+public extension NSAttributedString.Key {
+    /// A `Vector` added to the placement of the affected glyphs after text layout.
+    static let euclidTextOffset = Self("EuclidTextOffset")
+}
+
 public extension Path {
     /// Creates an array of glyph contours from a string and font you provide.
     /// - Parameters:
@@ -591,6 +596,9 @@ private extension NSAttributedString {
                 let attributes = CTRunGetAttributes(run) as! [NSAttributedString.Key: Any]
                 let font = attributes[.font] as! CTFont
                 let color = attributes[.foregroundColor] as? OSColor
+                let runOffset = offset + (attributes[.euclidTextOffset] as? Vector ?? .zero)
+                guard runOffset.isFinite else { continue }
+                let textMatrix = CTRunGetTextMatrix(run)
 
                 var glyph = CGGlyph()
                 for index in 0 ..< CTRunGetGlyphCount(run) {
@@ -605,6 +613,8 @@ private extension NSAttributedString {
 
                     var position = CGPoint.zero
                     CTRunGetPositions(run, range, &position)
+                    // Convert the glyph position from run coordinates to line coordinates.
+                    position = position.applying(textMatrix)
                     position.x += horizontalOffset
                     position.y += origin.y - baseline + verticalOffset
                     let transform: Transform
@@ -612,11 +622,11 @@ private extension NSAttributedString {
                         var advance = CGSize.zero
                         CTRunGetAdvances(run, range, &advance)
                         guard let placement = guide.transform(
-                            at: Vector(position), advance: advance.width, offset: offset, rotation: rotation
+                            at: Vector(position), advance: advance.width, offset: runOffset, rotation: rotation
                         ) else { continue }
                         transform = placement
                     } else {
-                        transform = Transform(rotation: rotation, translation: Vector(position) + offset)
+                        transform = Transform(rotation: rotation, translation: Vector(position) + runOffset)
                     }
                     paths.append((letter, transform, color.map(Color.init)))
                 }

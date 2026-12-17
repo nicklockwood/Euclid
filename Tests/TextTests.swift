@@ -14,6 +14,38 @@ import Foundation
 import XCTest
 
 final class TextTests: XCTestCase {
+    func testAttributedTextOffsetsOnlyTheStyledGlyphs() {
+        let font = CTFontCreateWithName("Courier" as CFString, 1, nil)
+        let attributed = NSMutableAttributedString(string: "HHH", attributes: [.font: font])
+        let offset = Vector(0.25, 0.5, 0.75)
+        let plain = Path.text(attributed, offset: .unitX)
+        attributed.addAttribute(.euclidTextOffset, value: offset, range: NSRange(location: 1, length: 1))
+        let styled = Path.text(attributed, offset: .unitX)
+        guard plain.count == 3, styled.count == 3 else {
+            return XCTFail("Expected one path per glyph")
+        }
+        XCTAssertTrue(styled[0].isApproximatelyEqual(to: plain[0]))
+        XCTAssertTrue(styled[1].isApproximatelyEqual(to: plain[1].translated(by: offset)))
+        XCTAssertTrue(styled[2].isApproximatelyEqual(to: plain[2]))
+    }
+
+    func testTextPlacesScaledRunsAfterTheirPrefix() throws {
+        let font = CTFontCreateWithName("Courier" as CFString, 1, nil)
+        var scale = CGAffineTransform(scaleX: 0.5, y: 0.75)
+        let smallerFont = CTFontCreateWithName("Courier" as CFString, 1, &scale)
+        let prefix = NSMutableAttributedString(string: "HHHHHH", attributes: [.font: font])
+        let advance = CTLineGetTypographicBounds(CTLineCreateWithAttributedString(prefix), nil, nil, nil)
+        let suffix = NSAttributedString(string: "H", attributes: [.font: smallerFont])
+        let offset = Vector(0.25, 0.5, 0.75)
+        prefix.append(suffix)
+        prefix.addAttribute(.euclidTextOffset, value: offset, range: NSRange(location: 6, length: 1))
+        for guide: Path? in [nil, .line(.zero, [20, 0])] {
+            let actual = try XCTUnwrap(Path.text(prefix, along: guide).last)
+            let expected = try XCTUnwrap(Path.text(suffix, along: guide, offset: offset + [advance, 0, 0]).first)
+            XCTAssertTrue(actual.isApproximatelyEqual(to: expected))
+        }
+    }
+
     func testLogicalAlignmentUsesParagraphDirectionAcrossWrappedLines() {
         let text = NSAttributedString(string: "\u{2067}A\u{2069}אבג 12345\nHello")
         let paths = Path.text(text, alignment: .init(horizontal: .leading), width: 3.5)
