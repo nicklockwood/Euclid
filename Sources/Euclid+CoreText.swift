@@ -29,6 +29,25 @@
 //  SOFTWARE.
 //
 
+/// The anchor for horizontal lines and the vertical position of a text block.
+public struct TextAlignment: Hashable, Sendable {
+    public enum Horizontal: String, CaseIterable, Sendable {
+        case left, center, right
+    }
+
+    public enum Vertical: String, CaseIterable, Sendable {
+        case baseline, top, center, bottom
+    }
+
+    public var horizontal: Horizontal
+    public var vertical: Vertical
+
+    public init(horizontal: Horizontal = .left, vertical: Vertical = .baseline) {
+        self.horizontal = horizontal
+        self.vertical = vertical
+    }
+}
+
 #if canImport(CoreText)
 
 import CoreText
@@ -39,6 +58,7 @@ public extension Path {
     /// - Parameters:
     ///   - text: The text to convert.
     ///   - font: The font to use for the text.
+    ///   - alignment: The horizontal and vertical alignment.
     ///   - along: The optional path to use as the text baseline.
     ///   - offset: The text offset. Along a path, X is the distance along the baseline and Y is the height above it.
     ///   - rotation: An additional rotation to apply to each glyph around its origin.
@@ -49,6 +69,7 @@ public extension Path {
     static func text(
         _ text: String,
         font: CTFont? = nil,
+        alignment: TextAlignment = .init(),
         along: Path? = nil,
         offset: Vector = .zero,
         rotation: Angle = .zero,
@@ -60,6 +81,7 @@ public extension Path {
         let attributedString = NSAttributedString(string: text, font: font, color: color)
         return self.text(
             attributedString,
+            alignment: alignment,
             along: along,
             offset: offset,
             rotation: rotation,
@@ -74,6 +96,7 @@ public extension Path {
     /// Open paths clip glyphs by that midpoint. A single closed path wraps for one circuit.
     /// - Parameters:
     ///   - text: The text to convert.
+    ///   - alignment: The horizontal and vertical alignment.
     ///   - along: The optional path to use as the text baseline.
     ///   - offset: The text offset. Along a path, X is the distance along the baseline and Y is the height above it.
     ///   - rotation: An additional rotation to apply to each glyph around its origin.
@@ -82,6 +105,7 @@ public extension Path {
     ///   - isCancelled: Callback used to cancel the operation.
     static func text(
         _ text: NSAttributedString,
+        alignment: TextAlignment = .init(),
         along: Path? = nil,
         offset: Vector = .zero,
         rotation: Angle = .zero,
@@ -89,7 +113,14 @@ public extension Path {
         detail: Int = 2,
         isCancelled: CancellationHandler = { false }
     ) -> [Path] {
-        text.glyphs(along: along, offset: offset, rotation: rotation, width: width, isCancelled: isCancelled).map {
+        text.glyphs(
+            along: along,
+            offset: offset,
+            rotation: rotation,
+            width: width,
+            alignment: alignment,
+            isCancelled: isCancelled
+        ).map {
             var (outline, transform, color) = $0
             if transform.rotation.isIdentity, transform.translation.z == 0 {
                 // Apply XY translations before flattening curves to preserve flat text coordinates.
@@ -112,6 +143,7 @@ public extension RangeReplaceableCollection<Path> {
     /// - Parameters:
     ///   - text: The text to convert.
     ///   - font: The font to use for the text.
+    ///   - alignment: The horizontal and vertical alignment.
     ///   - along: The optional path to use as the text baseline.
     ///   - offset: The text offset. Along a path, X is the distance along the baseline and Y is the height above it.
     ///   - rotation: An additional rotation to apply to each glyph around its origin.
@@ -121,6 +153,7 @@ public extension RangeReplaceableCollection<Path> {
     static func text(
         _ text: String,
         font: CTFont? = nil,
+        alignment: TextAlignment = .init(),
         along: Path? = nil,
         offset: Vector = .zero,
         rotation: Angle = .zero,
@@ -131,6 +164,7 @@ public extension RangeReplaceableCollection<Path> {
         Self(Path.text(
             text,
             font: font,
+            alignment: alignment,
             along: along,
             offset: offset,
             rotation: rotation,
@@ -143,6 +177,7 @@ public extension RangeReplaceableCollection<Path> {
     /// Creates a collection of glyph contours from an attributed string.
     /// - Parameters:
     ///   - text: The text to convert.
+    ///   - alignment: The horizontal and vertical alignment.
     ///   - along: The optional path to use as the text baseline.
     ///   - offset: The text offset. Along a path, X is the distance along the baseline and Y is the height above it.
     ///   - rotation: An additional rotation to apply to each glyph around its origin.
@@ -151,6 +186,7 @@ public extension RangeReplaceableCollection<Path> {
     ///   - isCancelled: Callback used to cancel the operation.
     static func text(
         _ text: NSAttributedString,
+        alignment: TextAlignment = .init(),
         along: Path? = nil,
         offset: Vector = .zero,
         rotation: Angle = .zero,
@@ -160,6 +196,7 @@ public extension RangeReplaceableCollection<Path> {
     ) -> Self {
         Self(Path.text(
             text,
+            alignment: alignment,
             along: along,
             offset: offset,
             rotation: rotation,
@@ -175,6 +212,7 @@ public extension Collection<Path> where Self == [Path] {
     /// - Parameters:
     ///   - text: The text to convert.
     ///   - font: The font to use for the text.
+    ///   - alignment: The horizontal and vertical alignment.
     ///   - along: The optional path to use as the text baseline.
     ///   - offset: The text offset. Along a path, X is the distance along the baseline and Y is the height above it.
     ///   - rotation: An additional rotation to apply to each glyph around its origin.
@@ -184,6 +222,7 @@ public extension Collection<Path> where Self == [Path] {
     static func text(
         _ text: String,
         font: CTFont? = nil,
+        alignment: TextAlignment = .init(),
         along: Path? = nil,
         offset: Vector = .zero,
         rotation: Angle = .zero,
@@ -194,6 +233,7 @@ public extension Collection<Path> where Self == [Path] {
         Path.text(
             text,
             font: font,
+            alignment: alignment,
             along: along,
             offset: offset,
             rotation: rotation,
@@ -206,6 +246,7 @@ public extension Collection<Path> where Self == [Path] {
     /// Creates an array of glyph contours from an attributed string.
     /// - Parameters:
     ///   - text: The text to convert.
+    ///   - alignment: The horizontal and vertical alignment.
     ///   - along: The optional path to use as the text baseline.
     ///   - offset: The text offset. Along a path, X is the distance along the baseline and Y is the height above it.
     ///   - rotation: An additional rotation to apply to each glyph around its origin.
@@ -214,6 +255,7 @@ public extension Collection<Path> where Self == [Path] {
     ///   - isCancelled: Callback used to cancel the operation.
     static func text(
         _ text: NSAttributedString,
+        alignment: TextAlignment = .init(),
         along: Path? = nil,
         offset: Vector = .zero,
         rotation: Angle = .zero,
@@ -223,6 +265,7 @@ public extension Collection<Path> where Self == [Path] {
     ) -> Self {
         Path.text(
             text,
+            alignment: alignment,
             along: along,
             offset: offset,
             rotation: rotation,
@@ -238,6 +281,7 @@ public extension Mesh {
     /// - Parameters:
     ///   - text: The text to convert into a model
     ///   - font: The font to use for the text glyphs.
+    ///   - alignment: The horizontal and vertical alignment.
     ///   - along: The optional path to use as the text baseline.
     ///   - offset: The text offset. Along a path, X is the distance along the baseline and Y is the height above it.
     ///   - rotation: An additional rotation to apply to each glyph around its origin.
@@ -249,6 +293,7 @@ public extension Mesh {
     static func text(
         _ text: String,
         font: CTFont? = nil,
+        alignment: TextAlignment = .init(),
         along: Path? = nil,
         offset: Vector = .zero,
         rotation: Angle = .zero,
@@ -260,6 +305,7 @@ public extension Mesh {
     ) -> Mesh {
         .text(
             NSAttributedString(string: text, font: font),
+            alignment: alignment,
             along: along,
             offset: offset,
             rotation: rotation,
@@ -274,6 +320,7 @@ public extension Mesh {
     /// Creates an extruded text model from an attributed string
     /// - Parameters:
     ///   - text: The text to convert into a model
+    ///   - alignment: The horizontal and vertical alignment.
     ///   - along: The optional path to use as the text baseline.
     ///   - offset: The text offset. Along a path, X is the distance along the baseline and Y is the height above it.
     ///   - rotation: An additional rotation to apply to each glyph around its origin.
@@ -284,6 +331,7 @@ public extension Mesh {
     ///   - isCancelled: Callback used to cancel the operation.
     static func text(
         _ text: NSAttributedString,
+        alignment: TextAlignment = .init(),
         along: Path? = nil,
         offset: Vector = .zero,
         rotation: Angle = .zero,
@@ -296,7 +344,12 @@ public extension Mesh {
         var meshes = [Mesh]()
         var cache = [CGPath: [Color?: Mesh]]()
         for (outline, transform, color) in text.glyphs(
-            along: along, offset: offset, rotation: rotation, width: width, isCancelled: isCancelled
+            along: along,
+            offset: offset,
+            rotation: rotation,
+            width: width,
+            alignment: alignment,
+            isCancelled: isCancelled
         ) {
             guard !isCancelled() else { return .empty }
             guard let mesh = cache[outline]?[color] else {
@@ -333,7 +386,7 @@ private struct TextGuide {
     }
 
     private let segments: [Segment]
-    private let length: Double
+    let length: Double
     private let wraps: Bool
     private let normal: Vector
 
@@ -402,6 +455,7 @@ private extension NSAttributedString {
         offset: Vector,
         rotation: Angle,
         width: Double?,
+        alignment: TextAlignment,
         isCancelled: Euclid.CancellationHandler
     ) -> [(outline: CGPath, transform: Transform, color: Color?)] {
         guard offset.isFinite, rotation.isFinite, !isCancelled() else { return [] }
@@ -420,9 +474,38 @@ private extension NSAttributedString {
         var origins = Array(repeating: CGPoint.zero, count: lines.count)
         CTFrameGetLineOrigins(frame, range, &origins)
 
+        let baseline = origins.first?.y ?? 0
+        var verticalOffset = 0.0
+        if alignment.vertical != .baseline {
+            var bounds = CGRect.null
+            for (line, origin) in zip(lines, origins) {
+                guard !isCancelled() else { return [] }
+                let outline = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+                if !outline.isEmpty {
+                    bounds = bounds.union(outline.offsetBy(dx: 0, dy: origin.y - baseline))
+                }
+            }
+            if !bounds.isNull {
+                verticalOffset = switch alignment.vertical {
+                case .baseline: 0
+                case .top: -bounds.maxY
+                case .center: -bounds.midY
+                case .bottom: -bounds.minY
+                }
+            }
+        }
+
         var paths = [(CGPath, Transform, Color?)]()
         for (line, origin) in zip(lines, origins) {
             guard !isCancelled() else { return [] }
+            let horizontalOffset: Double
+            if alignment.horizontal == .left {
+                horizontalOffset = origin.x
+            } else {
+                let advance = CTLineGetTypographicBounds(line, nil, nil, nil) - CTLineGetTrailingWhitespaceWidth(line)
+                let space = (guide?.length ?? 0) - advance
+                horizontalOffset = alignment.horizontal == .center ? space / 2 : space
+            }
             let runs = CTLineGetGlyphRuns(line) as! [CTRun]
             for run in runs {
                 guard !isCancelled() else { return [] }
@@ -443,8 +526,8 @@ private extension NSAttributedString {
 
                     var position = CGPoint.zero
                     CTRunGetPositions(run, range, &position)
-                    position.x += origin.x
-                    position.y += origin.y - origins[0].y
+                    position.x += horizontalOffset
+                    position.y += origin.y - baseline + verticalOffset
                     let transform: Transform
                     if let guide {
                         var advance = CGSize.zero

@@ -51,6 +51,44 @@ final class TextTests: XCTestCase {
         }
     }
 
+    func testTextOverloadsApplyAlignment() {
+        let string = "HH"
+        let font = CTFontCreateWithName("Courier" as CFString, 1, nil)
+        let text = NSAttributedString(string: string, attributes: [.font: font])
+        let alignment = TextAlignment(horizontal: .right, vertical: .top)
+        let guide = Path.line(.zero, [10, 0])
+        let expected = Path.text(text, alignment: alignment, along: guide)
+        let bounds = Bounds(expected)
+        XCTAssertEqual(expected.count, 2)
+        XCTAssertGreaterThan(bounds.min.x, 8)
+        XCTAssertEqual(bounds.max.y, 0, accuracy: epsilon)
+
+        let stringCollection: ContiguousArray<Path> = .text(string, font: font, alignment: alignment, along: guide)
+        let attributedCollection: ContiguousArray<Path> = .text(text, alignment: alignment, along: guide)
+        for paths in [
+            Path.text(string, font: font, alignment: alignment, along: guide),
+            [Path].text(string, font: font, alignment: alignment, along: guide),
+            [Path].text(text, alignment: alignment, along: guide),
+            Array(stringCollection),
+            Array(attributedCollection),
+        ] {
+            XCTAssertEqual(paths, expected)
+        }
+
+        let expectedMesh = Mesh.extrude(expected)
+        for mesh in [
+            Mesh.text(string, font: font, alignment: alignment, along: guide),
+            Mesh.text(text, alignment: alignment, along: guide),
+        ] {
+            XCTAssertEqual(mesh.bounds.min, expectedMesh.bounds.min, accuracy: epsilon)
+            XCTAssertEqual(mesh.bounds.max, expectedMesh.bounds.max, accuracy: epsilon)
+            XCTAssertEqual(mesh.signedVolume, expectedMesh.signedVolume, accuracy: epsilon)
+        }
+
+        XCTAssertEqual(Path.text(text, alignment: .init()), Path.text(text))
+        XCTAssertEqual(Mesh.text(text, alignment: .init()), Mesh.text(text))
+    }
+
     func testTextAlongVerticalBaselineUsesGlyphAdvancesAndOrientation() {
         let guide = Path.line([10, 20], [10, 120])
         let flat = Path.text("AB O")
