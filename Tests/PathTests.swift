@@ -10,6 +10,16 @@
 import XCTest
 
 final class PathTests: XCTestCase {
+    func testTwistDetailIsIndependentOfDirection() {
+        let line = Path.line([0, 0, -0.5], [0, 0, 0.5])
+        let forward = line.withDetail(16, forTwist: .twoPi)
+        let reverse = line.withDetail(16, forTwist: -.twoPi)
+        XCTAssertEqual(forward.points.count, 17)
+        XCTAssertEqual(reverse, forward)
+        let guide = Path([.point(0, 0), .point(0, 1), .point(2, 1)])
+        XCTAssertEqual(guide.withDetail(16, forTwist: .pi), guide.withDetail(16, forTwist: -.pi))
+    }
+
     func testWithLength() {
         let path = Path([.point(1, 1), .point(4, 1), .point(4, 5)])
         for length in [3.5, 7, 14] {

@@ -819,7 +819,7 @@ public extension Path {
         let path = Path([prev] + points.dropFirst().flatMap { point -> [PathPoint] in
             defer { prev = point }
             let length = (point.position - prev.position).length
-            let step = twist * (length / total)
+            let step = abs(twist) * (length / total)
             if step >= maxStep {
                 split = true
                 return [prev.lerp(point, 0.5).curved(), point]
