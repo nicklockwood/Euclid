@@ -69,7 +69,7 @@ public extension Mesh {
                 let color = (vertex.color.toLinear() * tint.toLinear()).toSRGB()
                 let p = vertex.position, n = vertex.normal, uv = vertex.texcoord
                 output += """
-                \(p.x) \(p.y) \(p.z) \(n.x) \(n.y) \(n.z) \(uv.x) \(uv.y) \
+                \(p.plyString) \(n.plyString) \(uv.x.compactString) \(uv.y.compactString) \
                 \(byte(color.red)) \(byte(color.green)) \(byte(color.blue)) \(byte(color.alpha))
 
                 """
@@ -81,6 +81,12 @@ public extension Mesh {
         }
         try checkCancellation(isCancelled)
         return output
+    }
+}
+
+private extension Vector {
+    var plyString: String {
+        "\(x.compactString) \(y.compactString) \(z.compactString)"
     }
 }
 

@@ -173,14 +173,7 @@ private extension Polygon {
 
 private extension Vector {
     var stlString: String {
-        "\(x.stlString) \(y.stlString) \(z.stlString)"
-    }
-}
-
-private extension Double {
-    var stlString: String {
-        let result = String(format: "%g", self)
-        return result == "-0" ? "0" : result
+        "\(x.compactString) \(y.compactString) \(z.compactString)"
     }
 }
 

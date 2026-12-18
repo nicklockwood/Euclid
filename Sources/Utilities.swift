@@ -116,6 +116,12 @@ extension Comparable {
 }
 
 extension Double {
+    /// A round-trippable decimal representation without trailing .0 or negative zero.
+    var compactString: String {
+        if let integer = Int(exactly: self) { return String(integer) }
+        return String(self)
+    }
+
     func clampedToScaleLimit() -> Double {
         if isFinite {
             self < 0 ? min(self, -scaleLimit) : max(self, scaleLimit)

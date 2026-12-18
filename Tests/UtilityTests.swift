@@ -10,6 +10,15 @@
 import XCTest
 
 final class UtilityTests: XCTestCase {
+    func testCompactString() {
+        XCTAssertEqual((-0.0).compactString, "0")
+        XCTAssertEqual(Double(1).compactString, "1")
+        XCTAssertEqual((-42.0).compactString, "-42")
+        for value in [1 + Double.ulpOfOne, 999999.5, 1000000.5, 1e-25, Double.greatestFiniteMagnitude] {
+            XCTAssertEqual(Double(value.compactString), value)
+        }
+    }
+
     func testArrayApproximateEqualityRequiresEqualCounts() {
         XCTAssertFalse([Vector.zero].isApproximatelyEqual(to: [.zero, .one]))
     }

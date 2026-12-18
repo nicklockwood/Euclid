@@ -116,9 +116,9 @@ public extension Mesh {
         let vertexStrings = try vertices.map {
             try checkCancellation(isCancelled, countdown: &cancellationCountdown)
             var string = $0.position.offString
-            if options.vertexNormals { string += " \($0.normal.x) \($0.normal.y) \($0.normal.z)" }
+            if options.vertexNormals { string += " \($0.normal.offString)" }
             if options.vertexColors { string += " \($0.color.offString)" }
-            if options.textureCoordinates { string += " \($0.texcoord.x) \($0.texcoord.y)" }
+            if options.textureCoordinates { string += " \($0.texcoord.x.compactString) \($0.texcoord.y.compactString)" }
             return string
         }
         let indexStrings = try zip(indices, colors).map { indices, color in
@@ -154,14 +154,7 @@ private extension Color {
 
 private extension Vector {
     var offString: String {
-        "\(x.offString) \(y.offString) \(z.offString)"
-    }
-}
-
-private extension Double {
-    var offString: String {
-        let result = String(format: "%g", self)
-        return result == "-0" ? "0" : result
+        "\(x.compactString) \(y.compactString) \(z.compactString)"
     }
 }
 

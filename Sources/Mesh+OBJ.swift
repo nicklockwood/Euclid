@@ -71,7 +71,7 @@ public extension Mesh {
         }
 
         func textcoordString(_ vector: Vector) -> String {
-            "vt \(vector.x.objString) \(vector.y.objString)\(vector.z == 0 ? "" : " \(vector.z.objString)")"
+            vector.z == 0 ? "vt \(vector.x.compactString) \(vector.y.compactString)" : "vt \(vector.objString)"
         }
 
         let vertexStrings = try vertices.map {
@@ -102,20 +102,13 @@ public extension Mesh {
 
 private extension Color {
     var objString: String {
-        "\(red.objString) \(green.objString) \(blue.objString)"
+        "\(red.compactString) \(green.compactString) \(blue.compactString)"
     }
 }
 
 private extension Vector {
     var objString: String {
-        "\(x.objString) \(y.objString) \(z.objString)"
-    }
-}
-
-private extension Double {
-    var objString: String {
-        let result = String(format: "%g", self)
-        return result == "-0" ? "0" : result
+        "\(x.compactString) \(y.compactString) \(z.compactString)"
     }
 }
 

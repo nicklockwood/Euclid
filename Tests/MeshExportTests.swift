@@ -10,6 +10,19 @@
 import XCTest
 
 final class MeshExportTests: XCTestCase {
+    func testTextExportsPreserveDistantVertices() throws {
+        let mesh = Mesh.cube().translated(by: [1_000_000, -1_000_000, 0.123456789])
+        for copy in try [
+            XCTUnwrap(Mesh(objString: mesh.objString())),
+            XCTUnwrap(Mesh(offString: mesh.offString())),
+            XCTUnwrap(Mesh(stlString: mesh.stlString())),
+            XCTUnwrap(Mesh(plyString: mesh.plyString())),
+        ] {
+            XCTAssertEqual(copy.bounds, mesh.bounds)
+            XCTAssertTrue(copy.isWatertight)
+        }
+    }
+
     func testCancelledFileExportPreservesDestination() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -259,6 +272,22 @@ final class MeshExportTests: XCTestCase {
         """)
     }
 
+    func testOBJPreservesTextureAndColorPrecision() throws {
+        let uv = Vector(0.123456789, 1, 0.987654321)
+        let color = Color(red: 0.876543219, green: 0, blue: 1)
+        let mesh = try Mesh([XCTUnwrap(Polygon([
+            Vertex(.zero, texcoord: uv, color: color),
+            Vertex(.unitX),
+            Vertex(.unitY),
+        ]))])
+        let obj = mesh.objString()
+        XCTAssertTrue(obj.contains("vt 0.123456789 1 0.987654321\n"))
+        let copy = try XCTUnwrap(Mesh(objString: obj))
+        let vertex = try XCTUnwrap(copy.polygons.first?.vertices.first { $0.position == .zero })
+        XCTAssertEqual(vertex.texcoord, uv)
+        XCTAssertEqual(vertex.color, color)
+    }
+
     func testCylinderOBJ() {
         let cylinder = Mesh.cylinder(slices: 4)
         let obj = cylinder.objString()
@@ -294,12 +323,12 @@ final class MeshExportTests: XCTestCase {
         vt 0.875 1
 
         vn 0 1 0
-        vn -6.12323e-17 0 1
+        vn -6.123233995736766e-17 0 1
         vn -1 0 0
         vn 0 -1 0
-        vn 1 0 1.22465e-16
-        vn 1.83697e-16 0 -1
-        vn -1 0 -2.44929e-16
+        vn 1 0 1.2246467991473532e-16
+        vn 1.8369701987210297e-16 0 -1
+        vn -1 0 -2.4492935982947064e-16
 
         f 1/1/1 2/2/1 3/3/1
         f 3/3/2 2/2/3 4/4/3 5/5/2
@@ -345,16 +374,16 @@ final class MeshExportTests: XCTestCase {
         vt 1 0.5
         vt 0.875 1
 
-        vn -0.707107 0.707107 0
-        vn -4.32978e-17 0.707107 0.707107
-        vn -4.32978e-17 -0.707107 0.707107
-        vn -0.707107 -0.707107 0
-        vn 0.707107 0.707107 8.65956e-17
-        vn 0.707107 -0.707107 8.65956e-17
-        vn 1.29893e-16 0.707107 -0.707107
-        vn 1.29893e-16 -0.707107 -0.707107
-        vn -0.707107 0.707107 -1.73191e-16
-        vn -0.707107 -0.707107 -1.73191e-16
+        vn -0.7071067811865475 0.7071067811865475 0
+        vn -4.329780281177466e-17 0.7071067811865475 0.7071067811865475
+        vn -4.329780281177466e-17 -0.7071067811865475 0.7071067811865475
+        vn -0.7071067811865475 -0.7071067811865475 0
+        vn 0.7071067811865475 0.7071067811865475 8.659560562354932e-17
+        vn 0.7071067811865475 -0.7071067811865475 8.659560562354932e-17
+        vn 1.2989340843532398e-16 0.7071067811865475 -0.7071067811865475
+        vn 1.2989340843532398e-16 -0.7071067811865475 -0.7071067811865475
+        vn -0.7071067811865475 0.7071067811865475 -1.7319121124709863e-16
+        vn -0.7071067811865475 -0.7071067811865475 -1.7319121124709863e-16
 
         f 1/1/1 2/2/1 3/3/2
         f 3/3/3 2/2/4 4/4/4
