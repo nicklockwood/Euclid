@@ -159,19 +159,32 @@ extension PathPoint: Codable {
                 color = try Color(red: uOrR, green: vOrG, blue: wOrB, alpha: container.decode(Double.self))
             }
             self.init(position, texcoord: texcoord, color: color, isCurved: isCurved)
-        case 8:
-            try self.init(
-                [x, y, container.decode(Double.self)],
-                texcoord: nil,
-                color: Color(from: &container),
-                isCurved: container.decode(Bool.self)
-            )
-        case 9:
-            try self.init(
-                x, y, container.decode(Double.self),
-                texcoord: Vector(from: &container),
-                color: Color(from: &container)
-            )
+        case 8, 9:
+            let position = try Vector(x, y, container.decode(Double.self))
+            var fields = container
+            if container.count == 8, let color = try? Color(from: &fields),
+               let curved = try? fields.decode(Bool.self)
+            {
+                self.init(position, color: color, isCurved: curved)
+            } else if container.count == 9, let texcoord = try? Vector(from: &fields),
+                      let color = try? Color(from: &fields)
+            {
+                self.init(position, texcoord: texcoord, color: color)
+            } else {
+                // Older encoders omitted texture Z before an opaque color.
+                let texcoord = try Vector(container.decode(Double.self), container.decode(Double.self))
+                let color = try Color(
+                    red: container.decode(Double.self),
+                    green: container.decode(Double.self),
+                    blue: container.decode(Double.self)
+                )
+                try self.init(
+                    position,
+                    texcoord: texcoord,
+                    color: color,
+                    isCurved: container.decodeIfPresent(Bool.self) ?? false
+                )
+            }
         case 10:
             let position = try Vector(x, y, container.decode(Double.self))
             let texcoord = try Vector(from: &container)
@@ -206,7 +219,7 @@ extension PathPoint: Codable {
     /// - Parameter encoder: The encoder to write data to.
     public func encode(to encoder: Encoder) throws {
         var container = encoder.unkeyedContainer()
-        let skipTextureZ = texcoord?.z ?? 0 == 0
+        let skipTextureZ = color == nil && (texcoord?.z ?? 0) == 0
         let skipPositionZ = color == nil && position.z == 0 && skipTextureZ
         let skipAlpha = texcoord != nil && color?.alpha ?? 1 == 1
         try position.encode(to: &container, skipZ: skipPositionZ)

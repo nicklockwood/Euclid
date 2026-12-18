@@ -754,6 +754,23 @@ final class CodingTests: XCTestCase {
 
     // MARK: PathPoint
 
+    func testPathPointWithTextureAndColorRoundTrips() throws {
+        for texcoord in [Vector(0.4, 0.7), Vector(0.4, 0.7, 0.2)] {
+            for alpha in [0.5, 1] {
+                let color = Color(red: 0.1, green: 0.2, blue: 0.3, alpha: alpha)
+                for curved in [false, true] {
+                    let point = PathPoint([1, 2, 3], texcoord: texcoord, color: color, isCurved: curved)
+                    XCTAssertEqual(try decode(encode(point)), point)
+                }
+            }
+        }
+    }
+
+    func testLegacyPathPointWithTextureAndOpaqueColor() throws {
+        XCTAssertEqual(try decode("[1,2,3,4,5,1,0,0]"), PathPoint.point([1, 2, 3], texcoord: [4, 5], color: .red))
+        XCTAssertEqual(try decode("[1,2,3,4,5,1,0,0,true]"), PathPoint.curve([1, 2, 3], texcoord: [4, 5], color: .red))
+    }
+
     func testDecodingPathPoint2D() {
         XCTAssertEqual(try decode("[1, 2]"), PathPoint(1, 2))
     }
@@ -921,7 +938,7 @@ final class CodingTests: XCTestCase {
 
     func testEncodingCurvedPathPoint3DWithTexcoordAndOpaqueColor() throws {
         let encoded = try encode(PathPoint.curve(1, 2, 3, texcoord: [4, 5], color: .red))
-        XCTAssertEqual(encoded, "[1,2,3,4,5,1,0,0,true]")
+        XCTAssertEqual(encoded, "[1,2,3,4,5,0,1,0,0,true]")
     }
 
     func testEncodingCurvedPathPoint3DWithTexcoordAndTranslucentColor() throws {
@@ -930,7 +947,7 @@ final class CodingTests: XCTestCase {
             texcoord: Vector(4, 5),
             color: .red.withAlphaComponent(0.5)
         ))
-        XCTAssertEqual(encoded, "[1,2,3,4,5,1,0,0,0.5,true]")
+        XCTAssertEqual(encoded, "[1,2,3,4,5,0,1,0,0,0.5,true]")
     }
 
     func testEncodingCurvedPathPoint3DWithTexcoord3D() throws {
