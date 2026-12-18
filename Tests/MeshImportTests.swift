@@ -560,6 +560,37 @@ final class MeshImportTests: XCTestCase {
         XCTAssertEqual(mesh.polygons.count, 1)
     }
 
+    func testOBJRelativeIndicesUseCountsAtFace() throws {
+        let mesh = try XCTUnwrap(Mesh(objString: """
+        v 0 0 0
+        v 1 0 0
+        v 0 1 0
+        vt 0 0
+        vt 1 0
+        vn 0 0 1
+        f -3/-2/-1 -2/-1/-1 -1/-2/-1 # triangle
+        v 9 9 9
+        vt 9 9
+        vn 0 0 -1
+        """))
+        let triangle = try XCTUnwrap(mesh.polygons.first)
+        XCTAssertEqual(triangle.vertices.map(\.position), [.zero, .unitX, .unitY])
+        XCTAssertEqual(triangle.vertices.map(\.texcoord), [.zero, .unitX, .zero])
+        XCTAssertEqual(triangle.vertices.map(\.normal), [.unitZ, .unitZ, .unitZ])
+    }
+
+    func testInvalidOBJPositionRejectsWholeFace() throws {
+        let mesh = try XCTUnwrap(Mesh(objString: """
+        v 0 0 0
+        v 1 0 0
+        v 0 1 0
+        f 1 2 9 3
+        f 1 2 -4 3
+        f 1 2 3
+        """))
+        XCTAssertEqual(mesh.polygons.count, 1)
+    }
+
     func testMalformedOBJFiles() {
         let badOBJs: [String] = [
             "", // Empty

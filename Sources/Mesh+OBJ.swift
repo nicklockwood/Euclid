@@ -156,7 +156,17 @@ public extension Mesh {
             case let .texcoord(texcoord):
                 texcoords.append(texcoord)
             case let .face(indices):
-                faces.append(indices)
+                // Relative indices count backwards from the declarations preceding this face.
+                func absolute(_ index: Int, count: Int) -> Int {
+                    index < 0 ? count + index + 1 : index
+                }
+                faces.append(indices.map {
+                    (
+                        absolute($0.vertex, count: vertices.count),
+                        absolute($0.texcoord, count: texcoords.count),
+                        absolute($0.normal, count: normals.count)
+                    )
+                })
             }
         }
 
@@ -175,7 +185,9 @@ public extension Mesh {
 
         var mesh = try Mesh(faces.flatMap {
             try checkCancellation(isCancelled, countdown: &cancellationCountdown)
-            return [Polygon]($0.compactMap(lookup), material: nil, isCancelled: isCancelled)
+            let vertices = $0.compactMap(lookup)
+            guard vertices.count == $0.count else { return [Polygon]() }
+            return [Polygon](vertices, material: nil, isCancelled: isCancelled)
         })
         if options.repairWinding ?? false {
             mesh = mesh.withConsistentWinding(isCancelled: isCancelled)
@@ -211,7 +223,7 @@ private extension StringLines {
             guard let line = popFirst() else { return nil }
 
             var parts = ArraySlice(
-                line.components(separatedBy: .whitespaces).filter { !$0.isEmpty }
+                line.prefix { $0 != "#" }.components(separatedBy: .whitespaces).filter { !$0.isEmpty }
             )
 
             func readVector() -> Vector {
