@@ -1,5 +1,15 @@
 # Change Log
 
+## [0.10.14](https://github.com/nicklockwood/Euclid/releases/tag/0.10.14) (2026-12-18)
+
+- Fixed `Path.withDetail(_:forTwist:)` failing to subdivide paths for negative twist angles
+- Fixed rotation and scaling of single-point bounds
+- Fixed `PathPoint` encoding when both texture coordinates and a color are specified
+- Added support for relative indices and inline comments when importing OBJ files
+- Skipped OBJ faces with invalid vertex indices to avoid importing partial faces
+- Preserved full coordinate precision in OBJ, OFF and ASCII STL exports
+- Omitted trailing `.0` from whole numbers in ASCII PLY exports
+
 ## [0.10.13](https://github.com/nicklockwood/Euclid/releases/tag/0.10.13) (2026-12-17)
 
 - Added optional horizontal and vertical alignment to all text methods
