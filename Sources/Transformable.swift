@@ -461,17 +461,17 @@ extension Bounds: Transformable {
     ///   the size, so this is a potentially irreversible operation. In general, after rotating a shape it is better
     ///   to recalculate the bounds rather than trying to rotate the previous bounds.
     public func rotated(by rotation: Rotation) -> Bounds {
-        isEmpty ? self : Bounds(corners.rotated(by: rotation))
+        hasNegativeVolume ? self : Bounds(corners.rotated(by: rotation))
     }
 
     public func scaled(by scale: Vector) -> Bounds {
         let scale = scale.clampedToScaleLimit()
-        return isEmpty ? self : Bounds(min.scaled(by: scale), max.scaled(by: scale))
+        return hasNegativeVolume ? self : Bounds(min.scaled(by: scale), max.scaled(by: scale))
     }
 
     public func scaled(by factor: Double) -> Bounds {
         let factor = factor.clampedToScaleLimit()
-        return isEmpty ? self : Bounds(min * factor, max * factor)
+        return hasNegativeVolume ? self : Bounds(min * factor, max * factor)
     }
 }
 

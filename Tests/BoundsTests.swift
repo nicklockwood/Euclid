@@ -151,6 +151,15 @@ final class BoundsTests: XCTestCase {
         XCTAssertFalse(bounds.isEmpty)
     }
 
+    func testTransformPointBounds() {
+        let point = Vector(1, 2, 3)
+        let bounds = Bounds([point])
+        let rotation = Rotation.roll(.halfPi)
+        XCTAssertEqual(bounds.rotated(by: rotation), Bounds([point.rotated(by: rotation)]))
+        XCTAssertEqual(bounds.scaled(by: 2), Bounds([point * 2]))
+        XCTAssertEqual(bounds.scaled(by: [-1, 2, 3]), Bounds([Vector(-1, 4, 9)]))
+    }
+
     func testRotatedEmptyBoundsIsEmpty() {
         let rotation = Rotation(
             roll: .radians(-0.5 * .pi),
