@@ -142,6 +142,8 @@ public extension Mesh {
         while let command = try lines.readCommand(isCancelled: isCancelled) {
             try checkCancellation(isCancelled, countdown: &cancellationCountdown)
             switch command {
+            case .invalid:
+                return nil
             case let .vertex(vertex):
                 vertices.append(vertex)
             case let .normal(normal):
@@ -191,6 +193,7 @@ public extension Mesh {
 }
 
 private enum OBJCommand {
+    case invalid
     case vertex(Vertex)
     case normal(Vector)
     case texcoord(Vector)
@@ -219,18 +222,6 @@ private extension StringLines {
                 line.prefix { $0 != "#" }.components(separatedBy: .whitespaces).filter { !$0.isEmpty }
             )
 
-            func readVector() -> Vector {
-                .init(parts.compactMap(Double.init(_:)))
-            }
-
-            func readVertex() -> Vertex {
-                let doubles = parts.compactMap(Double.init(_:))
-                let vector = Vector(doubles)
-                // Four components are the standard x/y/z/w vertex, not a grayscale color.
-                let color = (6 ... 7).contains(doubles.count) ? Color(doubles.dropFirst(3)) : nil
-                return .init(vector, color: color)
-            }
-
             func readIndex() -> OBJVertex? {
                 guard let part = parts.popFirst() else {
                     return nil
@@ -252,11 +243,25 @@ private extension StringLines {
             }
 
             switch parts.popFirst()?.lowercased() {
-            case "v": return .vertex(readVertex())
-            case "vn": return .normal(readVector())
-            case "vt": return .texcoord(readVector())
-            case "f": return try .face(readFace())
-            default: continue
+            case let command? where ["v", "vn", "vt"].contains(command):
+                let values = parts.compactMap(Double.init)
+                guard values.count == parts.count, values.allSatisfy(\.isFinite) else { return .invalid }
+                if command == "vt" {
+                    guard (1 ... 3).contains(values.count) else { return .invalid }
+                    return .texcoord(Vector(values))
+                }
+                if command == "vn" {
+                    guard values.count == 3 else { return .invalid }
+                    return .normal(Vector(values))
+                }
+                guard [3, 4, 6, 7].contains(values.count) else { return .invalid }
+                // A fourth component is the vertex weight. Six or seven components include RGB or RGBA.
+                let color = (6 ... 7).contains(values.count) ? Color(values.dropFirst(3)) : nil
+                return .vertex(Vertex(Vector(values), color: color))
+            case "f":
+                return try .face(readFace())
+            default:
+                continue
             }
         }
     }

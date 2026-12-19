@@ -619,6 +619,14 @@ final class MeshImportTests: XCTestCase {
         XCTAssertEqual(mesh.polygons.count, 1)
     }
 
+    func testInvalidOBJComponentsDoNotShiftCoordinates() {
+        for declaration in [
+            "v 0 bad 0 0", "v nan 0 0", "v 0 0 0 1 2", "vn 0 inf 1", "vn 1 2 3 4", "vt 0 bad",
+        ] {
+            XCTAssertNil(Mesh(objString: "\(declaration)\nv 1 0 0\nv 0 1 0\nf 1 2 3"))
+        }
+    }
+
     func testMalformedOBJFiles() {
         let badOBJs: [String] = [
             "", // Empty
