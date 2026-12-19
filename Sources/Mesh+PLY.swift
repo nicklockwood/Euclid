@@ -193,7 +193,7 @@ private extension StringLines {
             vertexCount += element.count
         }
         var vertices = [Vertex]()
-        vertices.reserveCapacity(vertexCount)
+        vertices.reserveCapacity(min(vertexCount, 4096))
         var faces = [[Int]]()
         var polygons = [Polygon]()
         func appendFace(_ indices: [Int]) -> Bool {
