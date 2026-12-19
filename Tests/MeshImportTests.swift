@@ -86,6 +86,19 @@ final class MeshImportTests: XCTestCase {
 
     // MARK: STL import
 
+    func testSTLBinaryLayoutTakesPrecedenceOverHeader() {
+        var data = Data("solid".utf8)
+        data.append(Data(repeating: 0, count: 80 - data.count))
+        data.append(contentsOf: [1, 0, 0, 0])
+        data.append(Data(repeating: 0, count: 50))
+        XCTAssertNotNil(Mesh(stlData: data))
+        XCTAssertNil(Mesh(stlData: data.dropLast()))
+        XCTAssertNil(Mesh(stlData: data + Data([0])))
+        var cube = Mesh.cube().stlData()
+        cube.replaceSubrange(96 ..< 100, with: [0, 0, 128, 127])
+        XCTAssertNil(Mesh(stlData: cube))
+    }
+
     func testCubeSTL() {
         let cube = Mesh(stlString: """
         solid Foo

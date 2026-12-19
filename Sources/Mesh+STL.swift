@@ -309,21 +309,22 @@ public extension Mesh {
     ) throws {
         var cancellationCountdown = cancellationCheckInterval
         try checkCancellation(isCancelled)
-        if stlData.count >= 5,
-           let prefix = String(data: stlData[0 ..< 5], encoding: .utf8),
-           prefix.caseInsensitiveCompare("solid") == .orderedSame,
-           let string = String(data: stlData, encoding: .utf8)
-        {
+        // A binary header can also start with "solid". Check the record layout first.
+        var offset = headerSize
+        let payloadSize = stlData.count - headerSize - 4
+        guard payloadSize >= 0, payloadSize.isMultiple(of: triangleSize),
+              let count = Int(exactly: stlData.withUnsafeBytes { $0.readUInt32(at: &offset) }),
+              count == payloadSize / triangleSize
+        else {
+            guard let string = String(data: stlData, encoding: .utf8) else { return nil }
             try self.init(stlString: string, options: options, isCancelled: isCancelled)
             return
         }
-        var offset = headerSize
-        guard stlData.count >= offset + 4 else {
-            return nil
-        }
         var baseColor: Color?
         let colorPrefix = "COLOR=".data(using: .utf8)!
-        if let range = stlData[0 ..< headerSize].range(of: colorPrefix) {
+        if let range = stlData.prefix(headerSize).range(of: colorPrefix),
+           range.upperBound <= stlData.startIndex + headerSize - 4
+        {
             baseColor = Color(
                 red: Double(stlData[range.upperBound]) / 255,
                 green: Double(stlData[range.upperBound + 1]) / 255,
@@ -331,21 +332,23 @@ public extension Mesh {
                 alpha: Double(stlData[range.upperBound + 3]) / 255
             )
         }
-        let count = Int(stlData.withUnsafeBytes { $0.readUInt32(at: &offset) })
-        guard stlData.count >= offset + count * triangleSize else {
-            return nil
-        }
         let materialLookup = materialLookup ?? { $0 }
-        let triangles = try stlData.withUnsafeBytes { buffer -> [Polygon] in
-            try (0 ..< count).compactMap { _ in
+        let triangles = try stlData.withUnsafeBytes { buffer -> [Polygon]? in
+            var triangles = [Polygon]()
+            for _ in 0 ..< count {
                 try checkCancellation(isCancelled, countdown: &cancellationCountdown)
-                return buffer.readTriangle(
-                    at: &offset,
-                    baseColor: baseColor,
-                    materialLookup: materialLookup
-                )
+                let normal = buffer.readVector(at: &offset)
+                let vertices = (0 ..< 3).map { _ in buffer.readVector(at: &offset) }
+                guard normal.isFinite, vertices.allSatisfy(\.isFinite) else { return nil }
+                let color = baseColor.map { buffer.readMaterialiseMagicsColor(at: &offset) ?? $0 } ??
+                    buffer.readSolidViewColor(at: &offset)
+                if let triangle = Polygon(vertices, material: materialLookup(color)) {
+                    triangles.append(triangle)
+                }
             }
+            return triangles
         }
+        guard let triangles else { return nil }
         var mesh = Mesh(triangles)
         if options.repairWinding ?? true {
             mesh = mesh.withConsistentWinding(isCancelled: isCancelled)
@@ -426,17 +429,17 @@ private extension StringLines {
 private extension UnsafeRawBufferPointer {
     func readUInt16(at offset: inout Int) -> UInt16 {
         defer { offset += 2 }
-        return load(fromByteOffset: offset, as: UInt16.self)
+        return UInt16(littleEndian: loadUnaligned(fromByteOffset: offset, as: UInt16.self))
     }
 
     func readUInt32(at offset: inout Int) -> UInt32 {
         defer { offset += 4 }
-        return loadUnaligned(fromByteOffset: offset, as: UInt32.self)
+        return UInt32(littleEndian: loadUnaligned(fromByteOffset: offset, as: UInt32.self))
     }
 
     func readFloat(at offset: inout Int) -> Float {
         defer { offset += 4 }
-        return loadUnaligned(fromByteOffset: offset, as: Float.self)
+        return Float(bitPattern: UInt32(littleEndian: loadUnaligned(fromByteOffset: offset, as: UInt32.self)))
     }
 
     func readVector(at offset: inout Int) -> Vector {
@@ -467,16 +470,5 @@ private extension UnsafeRawBufferPointer {
         let green = Double((color & (31 << 5)) >> 5) / 31
         let blue = Double((color & (31 << 10)) >> 10) / 31
         return .init(red: red, green: green, blue: blue)
-    }
-
-    func readTriangle(
-        at offset: inout Int,
-        baseColor: Color?,
-        materialLookup: Mesh.STLMaterialProvider
-    ) -> Polygon? {
-        _ = readVector(at: &offset) // Normal (ignored)
-        let vertices = (0 ..< 3).map { _ in readVector(at: &offset) }
-        let color = baseColor.map { readMaterialiseMagicsColor(at: &offset) ?? $0 } ?? readSolidViewColor(at: &offset)
-        return Polygon(vertices, material: materialLookup(color))
     }
 }
