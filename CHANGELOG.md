@@ -1,5 +1,17 @@
 # Change Log
 
+## [0.10.15](https://github.com/nicklockwood/Euclid/releases/tag/0.10.15) (2026-12-19)
+
+- Added support for importing multiple solids from a single ASCII STL file
+- Fixed detection of binary STL files whose headers start with `solid`
+- STL importer now rejects incomplete or malformed STL facets and unexpected trailing data
+- Binary STL exporter now checks triangle count before allocating output buffer
+- OBJ importer now rejects malformed vertex positions, normals and texture coordinates
+- Added support for unquoted OBJ material library filenames containing spaces
+- References outside model directory are now ignored when loading OBJ opacity maps and material libraries
+- Limited memory use when decoding large OBJ textures or reading PLY files with inflated vertex counts
+- Existing models and accompanying files are now preserved if a mesh export fails or is canceled
+
 ## [0.10.14](https://github.com/nicklockwood/Euclid/releases/tag/0.10.14) (2026-12-18)
 
 - Fixed `Path.withDetail(_:forTwist:)` failing to subdivide paths for negative twist angles
