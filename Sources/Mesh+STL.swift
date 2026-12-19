@@ -267,7 +267,7 @@ public extension Mesh {
     ) throws {
         try checkCancellation(isCancelled)
         var lines = StringLines(stlString)
-        guard let mesh = try lines.readSolid(isCancelled: isCancelled) else {
+        guard let mesh = try lines.readSolids(isCancelled: isCancelled) else {
             return nil
         }
         self = (options.repairWinding ?? true) ? mesh.withConsistentWinding(isCancelled: isCancelled) : mesh
@@ -359,70 +359,57 @@ public extension Mesh {
 }
 
 private extension StringLines {
-    mutating func readCommand(_ name: String, parts: inout [Double]) -> Bool {
-        var line = ""
-        guard readCommand(name, line: &line) else {
-            return false
-        }
-        parts = line[name.endIndex...]
-            .components(separatedBy: .whitespaces)
-            .compactMap { Double($0) }
-        return true
-    }
-
-    mutating func readCommand(_ name: String) -> Bool {
-        var line = ""
-        return readCommand(name, line: &line)
-    }
-
-    mutating func readCommand(_ name: String, line: inout String) -> Bool {
-        while let line = first?.trimmingCharacters(in: .whitespaces), line.isEmpty {
-            removeFirst()
-        }
-        line = first?.trimmingCharacters(in: .whitespaces) ?? ""
-        if line.prefix(name.count).caseInsensitiveCompare(name) == .orderedSame {
-            removeFirst()
-            return true
-        }
-        return false
-    }
-
-    mutating func readVertex() -> Vertex? {
-        var parts = [Double]()
-        guard readCommand("vertex", parts: &parts) else {
-            return nil
-        }
-        return Vertex(parts)
-    }
-
-    mutating func readTriangle() -> Polygon? {
-        guard readCommand("facet"),
-              readCommand("outer"),
-              let a = readVertex(),
-              let b = readVertex(),
-              let c = readVertex(),
-              readCommand("endloop"),
-              readCommand("endfacet")
-        else {
-            return nil
-        }
-        return Polygon([a, b, c])
-    }
-
-    mutating func readSolid(isCancelled: CancellationHandler) throws -> Mesh? {
-        var cancellationCountdown = cancellationCheckInterval
-        guard readCommand("solid") else {
-            return nil
+    mutating func readSolids(isCancelled: CancellationHandler) throws -> Mesh? {
+        var countdown = cancellationCheckInterval
+        func vector(_ values: ArraySlice<Substring>) -> Vector? {
+            guard values.count == 3 else { return nil }
+            let xyz = values.compactMap { Double($0) }
+            guard xyz.count == 3, xyz.allSatisfy(\.isFinite) else { return nil }
+            return Vector(xyz)
         }
         var triangles = [Polygon]()
-        while let triangle = readTriangle() {
-            try checkCancellation(isCancelled, countdown: &cancellationCountdown)
-            triangles.append(triangle)
+        var insideSolid = false
+        var sawSolid = false
+        var vertices = [Vector]()
+        while let line = popFirst() {
+            try checkCancellation(isCancelled, countdown: &countdown)
+            let words = line.split(whereSeparator: \.isWhitespace)
+            guard let command = words.first?.lowercased() else { continue }
+            if !insideSolid {
+                guard command == "solid" else { return nil }
+                insideSolid = true
+                sawSolid = true
+                continue
+            }
+            if command == "endsolid" {
+                insideSolid = false
+                continue
+            }
+            guard command == "facet", words.count == 5, words[1].lowercased() == "normal",
+                  vector(words.dropFirst(2)) != nil,
+                  try readSTLWords(isCancelled: isCancelled) == ["outer", "loop"]
+            else { return nil }
+            vertices.removeAll(keepingCapacity: true)
+            for _ in 0 ..< 3 {
+                let vertex = try readSTLWords(isCancelled: isCancelled)
+                guard vertex.first == "vertex", let point = vector(vertex.dropFirst()) else { return nil }
+                vertices.append(point)
+            }
+            guard try readSTLWords(isCancelled: isCancelled) == ["endloop"],
+                  try readSTLWords(isCancelled: isCancelled) == ["endfacet"]
+            else { return nil }
+            if let triangle = Polygon(vertices) { triangles.append(triangle) }
         }
-        guard readCommand("endsolid") else {
-            return nil
+        return sawSolid && !insideSolid ? Mesh(triangles) : nil
+    }
+
+    mutating func readSTLWords(isCancelled: CancellationHandler) throws -> [Substring] {
+        while let line = popFirst() {
+            let words = line.lowercased().split(whereSeparator: \.isWhitespace)
+            if !words.isEmpty { return words }
+            try checkCancellation(isCancelled)
         }
-        return Mesh(triangles)
+        return []
     }
 }
 

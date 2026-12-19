@@ -86,6 +86,21 @@ final class MeshImportTests: XCTestCase {
 
     // MARK: STL import
 
+    func testSTLReadsAllSolidsAndRejectsTrailingData() throws {
+        let a = Mesh.cube().stlString(name: "first")
+        let b = Mesh.cube().translated(by: [4, 0, 0]).stlString(name: "second")
+        let text = "\n" + a + "\n\n" + b + "\n"
+        let mesh = try XCTUnwrap(Mesh(stlString: text))
+        XCTAssertEqual(mesh.polygons.count, 24)
+        XCTAssertEqual(mesh.bounds.max.x, 4.5)
+        XCTAssertEqual(Mesh(stlData: Data(text.utf8)), mesh)
+        for suffix in ["extra", "solid unfinished", "solid bad\nfacet normal 0 0 1\nendsolid"] {
+            XCTAssertNil(Mesh(stlString: text + suffix))
+        }
+        XCTAssertNil(Mesh(stlString: a.replacingOccurrences(of: "vertex ", with: "vertex bad ")))
+        XCTAssertNil(Mesh(stlString: a.replacingOccurrences(of: "outer loop", with: "outer loop extra")))
+    }
+
     func testSTLBinaryLayoutTakesPrecedenceOverHeader() {
         var data = Data("solid".utf8)
         data.append(Data(repeating: 0, count: 80 - data.count))
