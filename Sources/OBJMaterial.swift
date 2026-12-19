@@ -25,6 +25,10 @@ struct OBJOpacityMap {
     static func read(from objURL: URL) -> [String: OBJOpacityMap] {
         guard let obj = try? String(contentsOf: objURL) else { return [:] }
         let directory = objURL.deletingLastPathComponent()
+        let root = directory.resolvingSymlinksInPath().pathComponents
+        func isLocal(_ url: URL) -> Bool {
+            url.resolvingSymlinksInPath().pathComponents.starts(with: root)
+        }
         var result = [String: OBJOpacityMap]()
         for line in obj.components(separatedBy: .newlines) {
             var tokens = tokens(line)[...]
@@ -33,10 +37,10 @@ struct OBJOpacityMap {
                 URL(fileURLWithPath: path, relativeTo: directory).standardizedFileURL
             }
             let joined = library(tokens.joined(separator: " "))
-            let libraries = tokens.count > 1 && FileManager.default.fileExists(atPath: joined.path) ?
+            let libraries = tokens.count > 1 && isLocal(joined) && FileManager.default.fileExists(atPath: joined.path) ?
                 [joined] : tokens.map(library)
             for url in libraries {
-                guard let text = try? String(contentsOf: url) else { continue }
+                guard isLocal(url), let text = try? String(contentsOf: url) else { continue }
                 var name: String?
                 var dissolve: Double? = 1
                 for line in text.components(separatedBy: .newlines) {
@@ -59,7 +63,9 @@ struct OBJOpacityMap {
                         }
                     case "map_d":
                         guard let name else { continue }
-                        if let dissolve, var map = parse(&tokens, relativeTo: url.deletingLastPathComponent()) {
+                        if let dissolve, var map = parse(&tokens, relativeTo: url.deletingLastPathComponent()),
+                           isLocal(map.url)
+                        {
                             map.dissolve = dissolve
                             result[name] = map
                         } else {

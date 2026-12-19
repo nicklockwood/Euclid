@@ -36,6 +36,26 @@ final class OBJOpacityTests: XCTestCase {
         XCTAssertEqual(OBJOpacityMap.read(from: obj)["paint"]?.url, directory.appendingPathComponent("mask.png"))
     }
 
+    func testOpacityMapsStayInsideModelDirectory() throws {
+        let folder = directory.appendingPathComponent("model")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let obj = folder.appendingPathComponent("mesh.obj")
+        try "mtllib ../outside.mtl local.mtl".write(to: obj, atomically: true, encoding: .utf8)
+        try "newmtl outside\nmap_d model/a.png".write(
+            to: directory.appendingPathComponent("outside.mtl"), atomically: true, encoding: .utf8
+        )
+        try "newmtl local\nmap_d ../a.png\nnewmtl link\nmap_d link.png".write(
+            to: folder.appendingPathComponent("local.mtl"), atomically: true, encoding: .utf8
+        )
+        let image = directory.appendingPathComponent("a.png")
+        try Data().write(to: image)
+        try FileManager.default.createSymbolicLink(
+            at: folder.appendingPathComponent("link.png"),
+            withDestinationURL: image
+        )
+        XCTAssertTrue(OBJOpacityMap.read(from: obj).isEmpty)
+    }
+
     func testMaterialLibrariesAndMapOptions() throws {
         let subdirectory = directory.appendingPathComponent("materials")
         try FileManager.default.createDirectory(at: subdirectory, withIntermediateDirectories: true)
