@@ -24,12 +24,18 @@ struct OBJOpacityMap {
 
     static func read(from objURL: URL) -> [String: OBJOpacityMap] {
         guard let obj = try? String(contentsOf: objURL) else { return [:] }
+        let directory = objURL.deletingLastPathComponent()
         var result = [String: OBJOpacityMap]()
         for line in obj.components(separatedBy: .newlines) {
             var tokens = tokens(line)[...]
-            guard tokens.popFirst() == "mtllib" else { continue }
-            for path in tokens {
-                let url = URL(fileURLWithPath: path, relativeTo: objURL.deletingLastPathComponent()).standardizedFileURL
+            guard tokens.popFirst() == "mtllib", !tokens.isEmpty else { continue }
+            func library(_ path: String) -> URL {
+                URL(fileURLWithPath: path, relativeTo: directory).standardizedFileURL
+            }
+            let joined = library(tokens.joined(separator: " "))
+            let libraries = tokens.count > 1 && FileManager.default.fileExists(atPath: joined.path) ?
+                [joined] : tokens.map(library)
+            for url in libraries {
                 guard let text = try? String(contentsOf: url) else { continue }
                 var name: String?
                 var dissolve: Double? = 1

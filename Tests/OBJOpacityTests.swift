@@ -27,6 +27,15 @@ final class OBJOpacityTests: XCTestCase {
         try FileManager.default.removeItem(at: directory)
     }
 
+    func testUnquotedMaterialLibraryWithSpaces() throws {
+        let obj = directory.appendingPathComponent("model.obj")
+        try "mtllib my materials.mtl\n".write(to: obj, atomically: true, encoding: .utf8)
+        try "newmtl paint\nmap_d mask.png\n".write(
+            to: directory.appendingPathComponent("my materials.mtl"), atomically: true, encoding: .utf8
+        )
+        XCTAssertEqual(OBJOpacityMap.read(from: obj)["paint"]?.url, directory.appendingPathComponent("mask.png"))
+    }
+
     func testMaterialLibrariesAndMapOptions() throws {
         let subdirectory = directory.appendingPathComponent("materials")
         try FileManager.default.createDirectory(at: subdirectory, withIntermediateDirectories: true)
