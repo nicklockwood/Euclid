@@ -179,34 +179,15 @@ public extension Mesh {
         materialLookup: (@Sendable (Material?) -> AnyHashable?)? = nil
     ) throws {
         try checkCancellation(isCancelled)
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: directory) }
+        let manager = FileManager.default
+        let directory = try manager.url(
+            for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: url, create: true
+        )
+        defer { try? manager.removeItem(at: directory) }
         let output = directory.appendingPathComponent(url.lastPathComponent)
         try writeFile(to: output, isCancelled: isCancelled, materialLookup: materialLookup)
         try checkCancellation(isCancelled)
-        // Publish only completed exports. Merge sidecar directories without removing unrelated assets.
-        func publish(_ file: URL, to destination: URL) throws {
-            let manager = FileManager.default
-            var isDirectory: ObjCBool = false
-            let exists = manager.fileExists(atPath: destination.path, isDirectory: &isDirectory)
-            if exists, isDirectory.boolValue,
-               try file.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true
-            {
-                for child in try manager.contentsOfDirectory(at: file, includingPropertiesForKeys: nil) {
-                    try publish(child, to: destination.appendingPathComponent(child.lastPathComponent))
-                }
-            } else if exists {
-                _ = try manager.replaceItemAt(destination, withItemAt: file)
-            } else {
-                try manager.moveItem(at: file, to: destination)
-            }
-        }
-        let files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
-        for file in files where file.lastPathComponent != url.lastPathComponent {
-            try publish(file, to: url.deletingLastPathComponent().appendingPathComponent(file.lastPathComponent))
-        }
-        try publish(output, to: url)
+        try publishMesh(output, to: url, isCancelled: isCancelled)
     }
 
     private func writeFile(
@@ -374,5 +355,85 @@ public extension Mesh {
             throw IOError("Unsupported mesh file format '\(url.pathExtension)'")
             #endif
         }
+    }
+}
+
+// Validate the whole export before touching the destination. Publish the model last.
+func publishMesh(_ file: URL, to destination: URL, isCancelled: CancellationHandler) throws {
+    let manager = FileManager.default
+    let directory = file.deletingLastPathComponent()
+    let parent = destination.deletingLastPathComponent()
+    var files = [(source: URL, target: URL, exists: Bool)]()
+    var folders = [URL]()
+    func prepare(_ source: URL, _ target: URL) throws {
+        try checkCancellation(isCancelled)
+        let attributes = try manager.attributesOfItem(atPath: source.path)
+        let type = attributes[.type] as? FileAttributeType
+        let existing = try? manager.attributesOfItem(atPath: target.path)
+        if let existing, existing[.type] as? FileAttributeType != type {
+            throw CocoaError(.fileWriteFileExists, userInfo: [NSURLErrorKey: target])
+        }
+        if type == .typeDirectory, source != file {
+            if existing == nil { folders.append(target) }
+            for child in try manager.contentsOfDirectory(at: source, includingPropertiesForKeys: nil) {
+                try prepare(child, target.appendingPathComponent(child.lastPathComponent))
+            }
+        } else {
+            guard type == .typeRegular, let size = attributes[.size] as? Int, size > 0 else {
+                throw Mesh.IOError("Empty or invalid mesh export")
+            }
+            files.append((source, target, existing != nil))
+        }
+    }
+    for child in try manager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+        where child.lastPathComponent != file.lastPathComponent
+    {
+        try prepare(child, parent.appendingPathComponent(child.lastPathComponent))
+    }
+    try prepare(file, destination)
+    func replace(_ target: URL, with source: URL) throws {
+        #if os(Linux)
+        // Foundation's replaceItemAt can remove the destination and then fail on Linux.
+        if rename(source.path, target.path) != 0 {
+            throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+        }
+        #else
+        _ = try manager.replaceItemAt(target, withItemAt: source)
+        #endif
+    }
+    var created = [URL]()
+    var published = [(target: URL, backup: URL?)]()
+    do {
+        for folder in folders {
+            try manager.createDirectory(at: folder, withIntermediateDirectories: false)
+            created.append(folder)
+        }
+        for (source, target, exists) in files {
+            try checkCancellation(isCancelled)
+            var backup: URL?
+            if exists {
+                if source != file {
+                    let copy = directory.appendingPathComponent(UUID().uuidString)
+                    try manager.copyItem(at: target, to: copy)
+                    backup = copy
+                }
+                try replace(target, with: source)
+            } else {
+                try manager.moveItem(at: source, to: target)
+            }
+            published.append((target, backup))
+        }
+    } catch {
+        for (target, backup) in published.reversed() {
+            if let backup {
+                try? replace(target, with: backup)
+            } else {
+                try? manager.removeItem(at: target)
+            }
+        }
+        for folder in created.reversed() where (try? manager.contentsOfDirectory(atPath: folder.path).isEmpty) == true {
+            try? manager.removeItem(at: folder)
+        }
+        throw error
     }
 }

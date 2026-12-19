@@ -23,6 +23,48 @@ final class MeshExportTests: XCTestCase {
         }
     }
 
+    func testInvalidExportLeavesModelAndSidecarsUntouched() throws {
+        let manager = FileManager.default
+        let directory = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let staging = directory.appendingPathComponent("staging")
+        try manager.createDirectory(at: staging, withIntermediateDirectories: true)
+        defer { try? manager.removeItem(at: directory) }
+        let model = directory.appendingPathComponent("mesh.obj")
+        let library = directory.appendingPathComponent("mesh.mtl")
+        let staged = staging.appendingPathComponent("mesh.obj")
+        try Data("original".utf8).write(to: model)
+        try Data("original".utf8).write(to: library)
+        try Data("updated".utf8).write(to: staging.appendingPathComponent("mesh.mtl"))
+        try Data().write(to: staged)
+        XCTAssertThrowsError(try publishMesh(staged, to: model, isCancelled: { false }))
+        try Data("updated".utf8).write(to: staged)
+        XCTAssertThrowsError(try publishMesh(staged, to: model) {
+            (try? Data(contentsOf: library)) == Data("updated".utf8)
+        }) { XCTAssertTrue($0 is CancellationError) }
+        XCTAssertEqual(try Data(contentsOf: model), Data("original".utf8))
+        XCTAssertEqual(try Data(contentsOf: library), Data("original".utf8))
+    }
+
+    func testExportReplacesExistingModelAndSidecars() throws {
+        let manager = FileManager.default
+        let directory = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let staging = directory.appendingPathComponent("staging")
+        try manager.createDirectory(at: staging, withIntermediateDirectories: true)
+        defer { try? manager.removeItem(at: directory) }
+        for name in ["mesh.obj", "mesh.mtl"] {
+            try Data("original".utf8).write(to: directory.appendingPathComponent(name))
+            try Data(name.utf8).write(to: staging.appendingPathComponent(name))
+        }
+        try publishMesh(
+            staging.appendingPathComponent("mesh.obj"),
+            to: directory.appendingPathComponent("mesh.obj"),
+            isCancelled: { false }
+        )
+        for name in ["mesh.obj", "mesh.mtl"] {
+            XCTAssertEqual(try Data(contentsOf: directory.appendingPathComponent(name)), Data(name.utf8))
+        }
+    }
+
     func testCancelledFileExportPreservesDestination() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
