@@ -128,11 +128,14 @@ public extension Mesh {
         try checkCancellation(isCancelled)
         let triangles = triangulate(isCancelled: isCancelled).polygons
         try checkCancellation(isCancelled)
+        guard let count = UInt32(exactly: triangles.count),
+              triangles.count <= (Int.max - headerSize - 4) / triangleSize
+        else { throw IOError("Too many triangles for binary STL") }
         let bufferSize = headerSize + 4 + triangles.count * triangleSize
         let buffer = Buffer(capacity: bufferSize)
         options.header.copyBytes(to: buffer.buffer, count: min(options.header.count, 80))
         buffer.count = headerSize
-        buffer.append(UInt32(triangles.count))
+        buffer.append(count)
         for triangle in triangles {
             try checkCancellation(isCancelled, countdown: &cancellationCountdown)
             buffer.append(triangle, options: options)
