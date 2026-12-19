@@ -227,13 +227,29 @@ extension CGImage {
 
 #endif
 
+#if canImport(ImageIO)
+
+import ImageIO
+
+private extension CGImageSource {
+    // Check the decoded size before Image I/O allocates a pixel buffer.
+    func textureImage(maximumPixels: Int = 8192 * 8192) -> CGImage? {
+        guard let properties = CGImageSourceCopyPropertiesAtIndex(self, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int,
+              let height = properties[kCGImagePropertyPixelHeight] as? Int,
+              width > 0, height > 0, width <= maximumPixels / height,
+              let image = CGImageSourceCreateImageAtIndex(self, 0, nil),
+              image.width == width, image.height == height
+        else { return nil }
+        return image
+    }
+}
+
+#endif
+
 #if canImport(ModelIO)
 
 import ModelIO
-
-#if canImport(ImageIO)
-import ImageIO
-#endif
 
 extension MDLAsset {
     /// Normalize OBJ opacity before passing materials to callbacks or rendering adapters.
@@ -261,7 +277,7 @@ extension MDLAsset {
                     texture = cached
                 } else {
                     guard let source = CGImageSourceCreateWithURL(map.url as CFURL, nil),
-                          let original = CGImageSourceCreateImageAtIndex(source, 0, nil),
+                          let original = source.textureImage(),
                           let mask = try original.objOpacityImage(for: map.channel, isCancelled: isCancelled),
                           let pixels = mask.dataProvider?.data as Data?,
                           let width = Int32(exactly: mask.width), let height = Int32(exactly: mask.height)
@@ -310,7 +326,7 @@ func restoreExportedOBJMaterials(
                 let image: CGImage? = if let texture = base.textureSamplerValue?.texture {
                     texture.imageFromTexture()?.takeUnretainedValue()
                 } else if let source = base.urlValue.flatMap({ CGImageSourceCreateWithURL($0 as CFURL, nil) }) {
-                    CGImageSourceCreateImageAtIndex(source, 0, nil)
+                    source.textureImage()
                 } else {
                     nil
                 }
@@ -397,7 +413,7 @@ extension SCNScene {
                 image = cached
             } else {
                 guard let source = CGImageSourceCreateWithURL(map.url as CFURL, nil),
-                      let original = CGImageSourceCreateImageAtIndex(source, 0, nil),
+                      let original = source.textureImage(),
                       let mask = try original.objOpacityImage(for: map.channel, isCancelled: isCancelled)
                 else { continue }
                 image = mask
