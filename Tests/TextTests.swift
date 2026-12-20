@@ -14,6 +14,105 @@ import Foundation
 import XCTest
 
 final class TextTests: XCTestCase {
+    func testContinuousUnderlineAcrossColorChange() throws {
+        let guide = Path([.point(0, 0), .point(5, 0), .point(5, 5)])
+        let font = CTFontCreateWithName("Courier" as CFString, 1, nil)
+        let text = NSMutableAttributedString(string: "HH", attributes: [.font: font, .underlineStyle: 1])
+        let plain = try XCTUnwrap(Path.text(text, along: guide, stretchToFit: true).last)
+        text.addAttribute(.foregroundColor, value: OSColor.red, range: NSRange(location: 1, length: 1))
+        let lines = Path.text(text, along: guide, stretchToFit: true).dropFirst(2)
+        XCTAssertEqual(lines.count, 2)
+        XCTAssertEqual(Bounds(lines.map(\.bounds)), plain.bounds)
+        let first = try XCTUnwrap(lines.first)
+        let last = try XCTUnwrap(lines.last)
+        XCTAssertEqual(Set(first.points.map(\.position)).intersection(last.points.map(\.position)).count, 2)
+    }
+
+    func testDecorationsFollowLineWrappingAndAlignment() throws {
+        let font = CTFontCreateWithName("Helvetica" as CFString, 1, nil)
+        let text = NSAttributedString(string: "H H H H", attributes: [.font: font, .underlineStyle: 1])
+        let paths = Path.text(text, alignment: .init(horizontal: .center), width: 2)
+        XCTAssertEqual(paths.count, 6)
+        let lines = paths.suffix(2)
+        let first = try XCTUnwrap(lines.first)
+        let last = try XCTUnwrap(lines.last)
+        XCTAssertTrue(first.isClosed)
+        XCTAssertEqual(first.bounds.size, last.bounds.size, accuracy: epsilon)
+        XCTAssertEqual(first.bounds.center.x, 0, accuracy: epsilon)
+        XCTAssertLessThan(first.bounds.max.y, 0)
+        XCTAssertLessThan(last.bounds.max.y, first.bounds.min.y)
+        XCTAssertGreaterThan(first.bounds.size.x, Bounds(paths.prefix(2).map(\.bounds)).size.x)
+    }
+
+    func testDecoratedRunUsesFontSizeAndOffset() throws {
+        let font = CTFontCreateWithName("Courier" as CFString, 1, nil)
+        let text = NSMutableAttributedString(string: "HH", attributes: [.font: font])
+        var scale = CGAffineTransform(scaleX: 2, y: 0.5)
+        let smaller = CTFontCreateWithName("Courier" as CFString, 1, &scale)
+        let offset = Vector(0.25, 0.5, 0.75)
+        text.append(NSAttributedString(string: "H", attributes: [
+            .font: smaller, .euclidTextOffset: offset, .strikethroughStyle: 1,
+        ]))
+        let paths = Path.text(text)
+        XCTAssertEqual(paths.count, 4)
+        let line = try XCTUnwrap(paths.last)
+        XCTAssertEqual(line.bounds.min.x, line.bounds.size.x + offset.x, accuracy: epsilon)
+        XCTAssertEqual(line.bounds.center.y, CTFontGetXHeight(smaller) / 2 + offset.y, accuracy: epsilon)
+        XCTAssertEqual(line.bounds.center.z, offset.z, accuracy: epsilon)
+        XCTAssertEqual(line.bounds.size.y, CTFontGetUnderlineThickness(smaller), accuracy: epsilon)
+    }
+
+    func testDecorationsClipToOpenGuidesAndWrapClosedGuides() throws {
+        let font = CTFontCreateWithName("Courier" as CFString, 1, nil)
+        let text = NSAttributedString(string: "HHHH", attributes: [.font: font, .underlineStyle: 1])
+        let guide = Path.line(.zero, [10, 0])
+        let clipped = try XCTUnwrap(Path.text(text, along: guide, offset: [2, 0], stretchToFit: true).last)
+        XCTAssertEqual(clipped.bounds.min.x, 2, accuracy: epsilon)
+        XCTAssertEqual(clipped.bounds.max.x, 10, accuracy: epsilon)
+        let circle = Path.circle(radius: 5, segments: 32)
+        let ring = try XCTUnwrap(Path.text(text, along: circle, offset: [2, 0], stretchToFit: true).last)
+        XCTAssertEqual(ring.subpaths.count, 2)
+        XCTAssertTrue(ring.isClosed)
+        let mesh = Mesh.extrude(ring)
+        XCTAssertTrue(mesh.isWatertight)
+        XCTAssertGreaterThan(mesh.signedVolume, 0)
+        let wrapped = try XCTUnwrap(Path.text(text, along: circle, offset: [-1, 0]).last)
+        XCTAssertTrue(wrapped.isClosed)
+        XCTAssertGreaterThan(wrapped.points.count, 5)
+        XCTAssertLessThan(wrapped.bounds.size.length, 4)
+    }
+
+    func testRightToLeftTextDecorationFollowsLeadingAlignment() throws {
+        let font = CTFontCreateWithName("Arial" as CFString, 1, nil)
+        let text = NSAttributedString(string: "שלום", attributes: [.font: font, .underlineStyle: 1])
+        let paths = Path.text(text, alignment: .init(horizontal: .leading))
+        let line = try XCTUnwrap(paths.last)
+        let width = CTLineGetTypographicBounds(CTLineCreateWithAttributedString(text), nil, nil, nil)
+        XCTAssertEqual(line.bounds.min.x, -width, accuracy: epsilon)
+        XCTAssertEqual(line.bounds.max.x, 0, accuracy: epsilon)
+    }
+
+    func testTextMeshIncludesDecorations() {
+        let font = CTFontCreateWithName("Helvetica" as CFString, 1, nil)
+        let plain = Mesh.text("H", font: font)
+        let text = NSAttributedString(string: "H", attributes: [.font: font, .euclidOverlineStyle: 1])
+        let mesh = Mesh.text(text)
+        XCTAssertTrue(mesh.isWatertight)
+        XCTAssertGreaterThan(mesh.bounds.max.y, plain.bounds.max.y)
+        XCTAssertGreaterThan(mesh.signedVolume, plain.signedVolume)
+    }
+
+    func testDecorationsDoNotBridgeGapsInGuide() {
+        let text = NSAttributedString(string: "HH", attributes: [.euclidOverlineStyle: 1])
+        let guide = Path(subpaths: [.line(.zero, [1, 0]), .line([3, 0], [4, 0])])
+        let paths = Path.text(text, along: guide, stretchToFit: true)
+        XCTAssertEqual(paths.count, 4)
+        for line in paths.suffix(2) {
+            XCTAssertEqual(line.bounds.size.x, 1, accuracy: epsilon)
+            XCTAssertTrue(line.isClosed)
+        }
+    }
+
     func testAttributedTextOffsetsOnlyTheStyledGlyphs() {
         let font = CTFontCreateWithName("Courier" as CFString, 1, nil)
         let attributed = NSMutableAttributedString(string: "HHH", attributes: [.font: font])
