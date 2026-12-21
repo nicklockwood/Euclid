@@ -268,9 +268,9 @@ public extension Bounds {
     /// - Parameter other: The bounds with which to form the Minkowski sum.
     /// - Returns: The combined bounds.
     func minkowskiSum(with other: Bounds) -> Bounds {
-        if isEmpty {
-            other
-        } else if other.isEmpty {
+        if hasNegativeVolume {
+            other.hasNegativeVolume ? .empty : other
+        } else if other.hasNegativeVolume {
             self
         } else {
             .init(min: min + other.min, max: max + other.max)

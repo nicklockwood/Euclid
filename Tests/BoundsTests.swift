@@ -29,6 +29,12 @@ final class BoundsTests: XCTestCase {
         XCTAssertEqual(Bounds(polygons.prefix(0)), .empty)
     }
 
+    func testPointMinkowskiSum() {
+        let box = Bounds(min: .zero, max: [1, 1, 1])
+        let point = Vector(5, 0, 0)
+        XCTAssertEqual(box.minkowskiSum(with: Bounds([point])), box.translated(by: point))
+    }
+
     // MARK: Union
 
     func testUnionOfCoincidingBounds() {
