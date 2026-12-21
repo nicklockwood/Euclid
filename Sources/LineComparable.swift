@@ -114,19 +114,17 @@ extension Path: LineComparable {
 
 extension Polygon: LineComparable {
     public func distance(from line: Line) -> Double {
-        if let point = line.intersection(with: plane) {
-            return distanceFromCoplanarPoint(point)
-        }
-        assert(line.isParallel(to: plane))
-        let distance = abs(line.origin.signedDistance(from: plane))
-        if distance > planeEpsilon {
-            return distance
+        if let point = line.intersection(with: plane), intersectsCoplanarPoint(point) {
+            return 0
         }
         return orderedEdges.distance(from: line)
     }
 
     public func intersects(_ line: Line) -> Bool {
-        line.intersection(with: plane).map(intersectsCoplanarPoint) ?? false
+        if let point = line.intersection(with: plane) {
+            return intersectsCoplanarPoint(point)
+        }
+        return plane.intersects(line.origin) && orderedEdges.intersects(line)
     }
 }
 

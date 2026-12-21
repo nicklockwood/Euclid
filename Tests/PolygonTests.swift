@@ -1360,6 +1360,16 @@ final class PolygonTests: XCTestCase {
 
     // MARK: LineComparable
 
+    func testLineAndSquare() throws {
+        let square = Polygon(unchecked: [[-1, -1], [1, -1], [1, 1], [-1, 1]])
+        let crossing = Line(unchecked: .zero, direction: .unitX)
+        XCTAssertTrue(square.intersects(crossing))
+        XCTAssertFalse(square.intersects(crossing.translated(by: [0, 2])))
+        XCTAssertEqual(square.distance(from: crossing.translated(by: [0, 4, 4])), 5, accuracy: epsilon)
+        let oblique = try XCTUnwrap(Line(origin: [2, 0], direction: [1, 0, 1]))
+        XCTAssertEqual(square.distance(from: oblique), 0.5.squareRoot(), accuracy: epsilon)
+    }
+
     func testDistanceFromParallelLine() {
         let polygon = Polygon(unchecked: [[-1, 1], [-1, -1], [1, -1], [1, 1]])
         let line = Line(unchecked: .unitZ, direction: .unitX)
