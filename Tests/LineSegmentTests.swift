@@ -54,6 +54,12 @@ final class LineSegmentTests: XCTestCase {
 
     // MARK: Line intersection
 
+    func testClosestPointAtEndpoint() throws {
+        let s = try XCTUnwrap(LineSegment(start: [0, 0], end: [1, 0]))
+        let line = try XCTUnwrap(Line(origin: [2, 0], direction: [1, 1]))
+        XCTAssertEqual(s.distance(from: line), s.end.distance(from: line), accuracy: 1e-8)
+    }
+
     func testSegmentCrossingLine() {
         let a = LineSegment(unchecked: [-1, -1, 0], [1, 1, 0])
         let b = Line(unchecked: [0, 0, 0], direction: [1, 0, 0])
@@ -75,6 +81,24 @@ final class LineSegmentTests: XCTestCase {
     }
 
     // MARK: Line Segment intersection
+
+    func testCloseEndpointsDoNotImplyACrossing() throws {
+        let a = try XCTUnwrap(LineSegment(start: .zero, end: .unitX))
+        let b = try XCTUnwrap(LineSegment(start: [0.25, epsilon / 2], end: [0.75, 0.001]))
+        XCTAssertEqual(a.distance(from: b), epsilon / 2, accuracy: 1e-12)
+        XCTAssertEqual(b.distance(from: a), epsilon / 2, accuracy: 1e-12)
+        XCTAssertFalse(a.intersects(b))
+        XCTAssertFalse(b.intersects(a))
+    }
+
+    func testOverlappingSegments() throws {
+        let a = try XCTUnwrap(LineSegment(start: [0, 0], end: [2, 0]))
+        let b = try XCTUnwrap(LineSegment(start: [1, 0], end: [3, 0]))
+        XCTAssertEqual(a.distance(from: b), 0)
+        XCTAssertEqual(a.distance(from: b), b.distance(from: a))
+        XCTAssertTrue(a.intersects(b))
+        XCTAssertTrue(b.intersects(a))
+    }
 
     func testCoincidentSegments() {
         let a = LineSegment(unchecked: [-1, -1, 0], [1, 1, 0])

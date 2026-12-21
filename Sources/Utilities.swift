@@ -1059,8 +1059,18 @@ func cubicBezier(_ p0: Double, _ p1: Double, _ p2: Double, _ p3: Double, _ t: Do
 
 // MARK: Line utilities
 
-/// Shortest line segment between two lines
-/// http://paulbourke.net/geometry/pointlineplane/
+/// Parameters of the closest points on the two supporting lines.
+/// https://paulbourke.net/geometry/pointlineplane/
+private func closestLineParameters(_ a: Vector, _ b: Vector, _ offset: Vector) -> (Double, Double) {
+    let aa = a.dot(a), ab = a.dot(b), bb = b.dot(b)
+    assert(aa > 0 && bb > 0)
+    let oa = offset.dot(a), ob = offset.dot(b)
+    let denominator = aa * bb - ab * ab
+    let t = denominator == 0 ? 0 : (ob * ab - oa * bb) / denominator
+    return (t, (ob + ab * t) / bb)
+}
+
+/// Shortest line segment between two lines or segments.
 func shortestLineBetween(
     _ p1: Vector,
     _ p2: Vector,
@@ -1069,48 +1079,43 @@ func shortestLineBetween(
     _ p4: Vector,
     _ bIsSegment: Bool
 ) -> (Vector, Vector)? {
-    let v12 = p2 - p1
-    assert(v12.length > 0)
-    let v34 = p4 - p3
-    assert(v34.length > 0)
-    let v31 = p1 - p3
-
-    let d3134 = v31.dot(v34)
-    let d3412 = v34.dot(v12)
-    let d3434 = v34.dot(v34) // length squared
-    let d1212 = v12.dot(v12) // length squared
-    let denominator = d1212 * d3434 - d3412 * d3412
-
-    // Closest point along v12
-    var mua = 0.0
-    if denominator != 0 {
-        let numerator = d3134 * d3412 - v31.dot(v12) * d3434
-        mua = numerator / denominator
+    let a = p2 - p1, b = p4 - p3, offset = p1 - p3
+    var (t, u) = closestLineParameters(a, b, offset)
+    // Each time we hit an endpoint, project it back onto the other line.
+    if aIsSegment, t < 0 || t > 1 {
+        t.clamp(to: 0 ... 1)
+        u = (offset + t * a).dot(b) / b.lengthSquared
     }
-
-    // Closest point along v34
-    var mub = (d3134 + d3412 * mua) / d3434
-
-    if aIsSegment { mua.clamp(to: 0 ... 1) }
-    if bIsSegment { mub.clamp(to: 0 ... 1) }
-
-    return (p1 + mua * v12, p3 + mub * v34)
+    if bIsSegment, u < 0 || u > 1 {
+        u.clamp(to: 0 ... 1)
+        t = (u * b - offset).dot(a) / a.lengthSquared
+        if aIsSegment { t.clamp(to: 0 ... 1) }
+    }
+    return (p1 + t * a, p3 + u * b)
 }
 
 func lineIntersection(
-    _ p0: Vector,
     _ p1: Vector,
-    _ aIsSegment: Bool,
     _ p2: Vector,
+    _ aIsSegment: Bool,
     _ p3: Vector,
+    _ p4: Vector,
     _ bIsSegment: Bool
 ) -> Vector? {
-    shortestLineBetween(
-        p0, p1, aIsSegment,
-        p2, p3, bIsSegment
-    ).flatMap {
-        $0.isApproximatelyEqual(to: $1) ? $0 : nil
+    let a = p2 - p1, b = p4 - p3, offset = p1 - p3
+    var (t, u) = closestLineParameters(a, b, offset)
+    // Clamp independently. Reprojecting a near miss onto the other segment
+    // can turn the narrow gap between two edges into a false crossing.
+    if bIsSegment, u < 0 || u > 1 {
+        u.clamp(to: 0 ... 1)
+        // Parallel lines have no unique closest pair. Test the overlapping interval.
+        if a.cross(b).lengthSquared <= a.lengthSquared * b.lengthSquared * coordinatePrecision * coordinatePrecision {
+            t = (u * b - offset).dot(a) / a.lengthSquared
+        }
     }
+    if aIsSegment { t.clamp(to: 0 ... 1) }
+    let point = p1 + t * a
+    return point.isApproximatelyEqual(to: p3 + u * b) ? point : nil
 }
 
 /// Returns distance of plane intersection along a line (or nil if parallel)
