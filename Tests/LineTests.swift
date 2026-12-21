@@ -10,6 +10,14 @@
 import XCTest
 
 final class LineTests: XCTestCase {
+    func testLineTransforms() throws {
+        let line = try XCTUnwrap(Line(origin: [0, 1], direction: .unitX))
+        let rotation = Rotation.roll(.halfPi)
+        XCTAssertTrue(line.rotated(by: rotation).intersects(line.origin.rotated(by: rotation)))
+        XCTAssertEqual(line.scaled(by: 2.0), line.scaled(by: [2, 2, 2]))
+        XCTAssertEqual(line.scaled(by: -2.0), line.scaled(by: [-2, -2, -2]))
+    }
+
     // MARK: Point distance
 
     func testDistanceFromPointSimple() {

@@ -285,15 +285,15 @@ extension Line: Transformable {
     }
 
     public func rotated(by rotation: Rotation) -> Self {
-        .init(unchecked: origin, direction: direction.rotated(by: rotation))
+        .init(unchecked: origin.rotated(by: rotation), direction: direction.rotated(by: rotation))
     }
 
     public func scaled(by scale: Vector) -> Self {
         .init(unchecked: origin.scaled(by: scale), direction: direction.scaled(by: scale).normalized())
     }
 
-    public func scaled(by _: Double) -> Self {
-        self
+    public func scaled(by factor: Double) -> Self {
+        .init(unchecked: origin.scaled(by: factor), direction: factor < 0 ? -direction : direction)
     }
 }
 
