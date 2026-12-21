@@ -14,6 +14,19 @@ import CoreText
 #endif
 
 final class MeshInsetTests: XCTestCase {
+    func testInsetPastCollapse() {
+        let box = Mesh.cube(size: [1, 1, 10])
+        for mesh in [box, box.triangulate().rotated(by: .roll(.radians(0.4)))] {
+            XCTAssertFalse(mesh.inset(by: 0.4).isEmpty)
+            XCTAssertTrue(mesh.inset(by: 0.6).isEmpty)
+            XCTAssertTrue(mesh.inset(by: 0.9).isEmpty)
+        }
+    }
+
+    func testInsetAtCollapse() {
+        XCTAssertTrue(Mesh.cube(size: [1, 1, 10]).inset(by: 0.5).isEmpty)
+    }
+
     func testInsetCanBeCancelled() {
         nonisolated(unsafe) var checks = 0
         let mesh = Mesh.cube().inset(by: 0.1) {

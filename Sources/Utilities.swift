@@ -1526,10 +1526,11 @@ private func firstInsetIntersection<T>(
     for i in 0 ..< edgeCount {
         let a0 = position(points[i])
         let a1 = position(points[(i + 1) % points.count])
+        guard a0 != a1 else { continue }
         for j in i + 1 ..< edgeCount where !insetEdgesAreAdjacent(i, j, edgeCount: edgeCount, isClosed: isClosed) {
             let b0 = position(points[j])
             let b1 = position(points[(j + 1) % points.count])
-            guard let p = lineIntersection(a0, a1, true, b0, b1, true),
+            guard b0 != b1, let p = lineIntersection(a0, a1, true, b0, b1, true),
                   !p.isApproximatelyEqual(to: a0),
                   !p.isApproximatelyEqual(to: a1),
                   !p.isApproximatelyEqual(to: b0),

@@ -329,6 +329,13 @@ extension [Polygon] {
         let sourceBounds = Bounds(source)
         let isConvexSurface = source.isConvexSurface
         if isConvexSurface {
+            // Opposing faces can cross on two axes without reversing the signed volume.
+            // A convex solid must still have points behind each offset plane.
+            if distance > 0, source.contains(where: { polygon in
+                !positionCache.values.contains { $0.signedDistance(from: polygon.plane) < -distance - epsilon }
+            }), source.hasClosedManifoldEdges {
+                return []
+            }
             for (index, position) in positionCache.keys.enumerated() {
                 if index.isMultiple(of: cancellationCheckInterval), isCancelled() { return [] }
                 guard let (a, b, t) = straightChain(for: position, in: vertexInfo),
