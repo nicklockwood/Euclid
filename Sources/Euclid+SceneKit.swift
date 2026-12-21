@@ -833,7 +833,7 @@ public extension SCNSceneSource {
         isCancelled: @escaping CancellationHandler
     ) throws -> SCNScene {
         try checkCancellation(isCancelled)
-        let cancellation = IOCancellation()
+        let cancellation = CancellationState()
         let scene = scene(options: options) { _, _, error, stop in
             cancellation.record(error)
             if cancellation.check(isCancelled) { stop.pointee = true }
@@ -850,7 +850,7 @@ public extension SCNSceneSource {
 extension SCNScene {
     func write(to url: URL, isCancelled: @escaping CancellationHandler) throws -> Bool {
         try checkCancellation(isCancelled)
-        let cancellation = IOCancellation()
+        let cancellation = CancellationState()
         let result = write(to: url, options: nil, delegate: nil) { _, _, stop in
             if cancellation.check(isCancelled) { stop.pointee = true }
         }

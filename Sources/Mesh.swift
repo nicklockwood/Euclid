@@ -736,14 +736,36 @@ extension Mesh {
     }
 }
 
+#if compiler(<6) && !canImport(Darwin)
+
+// swift-corelibs-foundation added NSLocking.withLock in Swift 6.
+private extension NSLocking {
+    func withLock<T>(_ body: () throws -> T) rethrows -> T {
+        lock()
+        defer { unlock() }
+        return try body()
+    }
+}
+
+#endif
+
 private extension Mesh {
     final class Storage: Hashable, Bounded, @unchecked Sendable {
         let polygons: [Polygon]
         let bounds: Bounds
-        private let bspLock = NSLock()
-        private let watertightLock = NSLock()
-        private let planarLock = NSLock()
-        private let submeshesLock = NSLock()
+        private let initiallyConvex: Bool
+
+        private struct Cache {
+            var materials: [Material?]?
+            var bsp: BSP?
+            var watertight: Bool?
+            var planar: Bool?
+            var submeshes: [Mesh]?
+        }
+
+        private var cache: Cache
+        private let cacheLock = NSLock()
+        private let bspLock = NSRecursiveLock()
 
         static let empty = Storage(
             polygons: [],
@@ -755,9 +777,21 @@ private extension Mesh {
             submeshes: []
         )
 
-        private(set) var materialsIfSet: [Material?]?
+        /// Compute outside the lock, then reuse the first result if another reader got there first.
+        private func cached<T>(_ key: WritableKeyPath<Cache, T?>, _ compute: () -> T) -> T {
+            if let value = cacheLock.withLock({ cache[keyPath: key] }) {
+                return value
+            }
+            let value = compute()
+            return cacheLock.withLock {
+                if let existing = cache[keyPath: key] { return existing }
+                cache[keyPath: key] = value
+                return value
+            }
+        }
+
         var materials: [Material?] {
-            if materialsIfSet == nil {
+            cached(\.materials) {
                 var materials = [Material?]()
                 for polygon in polygons {
                     let material = polygon.material
@@ -765,63 +799,54 @@ private extension Mesh {
                         materials.append(material)
                     }
                 }
-                materialsIfSet = materials
+                return materials
             }
-            return materialsIfSet!
         }
 
-        private(set) var isKnownConvex: Bool
+        var isKnownConvex: Bool {
+            initiallyConvex || cacheLock.withLock { cache.bsp?.isConvex == true }
+        }
+
         func isConvex(isCancelled: CancellationHandler) -> Bool {
-            if !isKnownConvex, bspIfSet == nil {
+            if !initiallyConvex, bspIfSet == nil {
                 _ = bsp(isCancelled: isCancelled)
             }
             return isKnownConvex
         }
 
-        private(set) var bspIfSet: BSP?
+        var bspIfSet: BSP? { cacheLock.withLock { cache.bsp } }
+
         func bsp(isCancelled: CancellationHandler) -> BSP {
-            bspLock.lock()
-            defer { bspLock.unlock() }
-            if bspIfSet == nil {
-                let bsp = BSP(unchecked: polygons, isKnownConvex: isKnownConvex, isCancelled)
-                if isCancelled() { return bsp }
-                bspIfSet = bsp
-                isKnownConvex = bsp.isConvex
+            if let bsp = bspIfSet { return bsp }
+            // Serialize expensive builds without blocking reads of other cached properties.
+            return bspLock.withLock {
+                if let bsp = bspIfSet { return bsp }
+                let cancellation = CancellationState()
+                let bsp = BSP(unchecked: polygons, isKnownConvex: initiallyConvex) {
+                    cancellation.check(isCancelled)
+                }
+                if cancellation.check(isCancelled) { return bsp }
+                return cached(\.bsp) { bsp }
             }
-            return bspIfSet!
         }
 
-        private(set) var watertightIfSet: Bool?
+        var watertightIfSet: Bool? { cacheLock.withLock { cache.watertight } }
         var isWatertight: Bool {
-            watertightLock.lock()
-            if watertightIfSet == nil {
-                watertightIfSet = polygons.areWatertight
-            }
-            watertightLock.unlock()
-            return watertightIfSet!
+            cached(\.watertight) { polygons.areWatertight }
         }
 
-        private(set) var planarIfSet: Bool?
+        var planarIfSet: Bool? { cacheLock.withLock { cache.planar } }
         var isPlanar: Bool {
-            planarLock.lock()
-            if planarIfSet == nil {
-                planarIfSet = polygons.arePlanar
-            }
-            planarLock.unlock()
-            return planarIfSet!
+            cached(\.planar) { polygons.arePlanar }
         }
 
-        private(set) var submeshesIfSet: [Mesh]?
+        var submeshesIfSet: [Mesh]? { cacheLock.withLock { cache.submeshes } }
         var submeshes: [Mesh] {
-            submeshesLock.lock()
-            if submeshesIfSet == nil {
+            let submeshes = cached(\.submeshes) {
                 let groups = isKnownConvex ? [] : polygons.groupedBySubmesh()
-                submeshesIfSet = groups.count <= 1 ? [] : groups.map(Mesh.init)
+                return groups.count <= 1 ? [] : groups.map(Mesh.init)
             }
-            submeshesLock.unlock()
-            return submeshesIfSet.map {
-                $0.isEmpty ? [Mesh(storage: self)] : $0
-            } ?? []
+            return submeshes.isEmpty ? [Mesh(storage: self)] : submeshes
         }
 
         static func == (lhs: Storage, rhs: Storage) -> Bool {
@@ -858,11 +883,13 @@ private extension Mesh {
             assert(bsp?.isConvex ?? isKnownConvex == isKnownConvex)
             self.polygons = polygons
             self.bounds = bounds ?? Bounds(polygons)
-            self.bspIfSet = bsp
-            self.isKnownConvex = polygons.isEmpty || bsp?.isConvex ?? isKnownConvex
-            self.watertightIfSet = polygons.isEmpty ? true : isWatertight
-            self.planarIfSet = polygons.isEmpty ? true : isPlanar
-            self.submeshesIfSet = submeshes ?? (isKnownConvex ? [] : nil)
+            self.initiallyConvex = isKnownConvex
+            self.cache = Cache(
+                bsp: bsp,
+                watertight: isWatertight,
+                planar: isPlanar,
+                submeshes: submeshes ?? (isKnownConvex ? [] : nil)
+            )
         }
     }
 }

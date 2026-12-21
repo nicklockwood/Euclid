@@ -48,6 +48,54 @@ final class MeshTests: XCTestCase {
         XCTAssertTrue(repaired.bounds.max.z.isZero)
     }
 
+    func testConcurrentMeshCacheReads() async {
+        let source = Mesh.sphere(slices: 16, material: Color.red)
+        let mesh = Mesh(source.polygons)
+        await withTaskGroup(of: Bool.self) { group in
+            for i in 0 ..< 16 {
+                group.addTask {
+                    let offset = Vector(Double(i), 0, 0)
+                    let translated = mesh.translated(by: offset)
+                    return mesh.bounds == source.bounds &&
+                        mesh.materials == [Color.red] &&
+                        mesh.isWatertight && !mesh.isPlanar &&
+                        mesh.submeshes == [mesh] &&
+                        mesh.isConvex(isCancelled: { false }) &&
+                        translated.bounds == mesh.bounds.translated(by: offset) &&
+                        translated.isWatertight && !translated.isPlanar
+                }
+            }
+            for await result in group {
+                XCTAssertTrue(result)
+            }
+        }
+        XCTAssertTrue(mesh.isKnownConvex)
+        XCTAssertNotNil(mesh.bspIfSet)
+    }
+
+    func testCancelledBSPIsNotCached() {
+        let mesh = Mesh(Mesh.cube().polygons)
+        nonisolated(unsafe) var checks = 0
+        _ = mesh.bsp {
+            checks += 1
+            return checks == 1
+        }
+        XCTAssertNil(mesh.bspIfSet)
+        XCTAssertFalse(mesh.isKnownConvex)
+        XCTAssertTrue(mesh.isConvex(isCancelled: { false }))
+        XCTAssertNotNil(mesh.bspIfSet)
+        XCTAssertTrue(mesh.isKnownConvex)
+    }
+
+    func testBSPCancellationHandlerCanQueryMesh() {
+        let mesh = Mesh(Mesh.cube().polygons)
+        _ = mesh.bsp {
+            mesh.bspIfSet == nil && !mesh.intersects(Vector.zero)
+        }
+        XCTAssertNotNil(mesh.bspIfSet)
+        XCTAssertTrue(mesh.isKnownConvex)
+    }
+
     // MARK: uniqueEdges
 
     func testUniqueEdgesForCube() {

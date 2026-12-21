@@ -50,8 +50,8 @@ func checkCancellation(_ isCancelled: CancellationHandler, countdown: inout Int)
     }
 }
 
-/// Retains a cancellation request made by a platform progress callback.
-final class IOCancellation: @unchecked Sendable {
+/// Retains cancellation requests and errors across repeated callbacks.
+final class CancellationState: @unchecked Sendable {
     private let lock = NSLock()
     private var cancelled = false
     private var error: Error?
