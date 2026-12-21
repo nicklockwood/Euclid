@@ -116,7 +116,7 @@
             },
             {
               "kind" : "internalParam",
-              "text" : "_"
+              "text" : "factor"
             },
             {
               "kind" : "text",

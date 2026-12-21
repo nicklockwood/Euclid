@@ -6152,6 +6152,11 @@
                 "type" : "init"
               },
               {
+                "path" : "\/documentation\/euclid\/bounds\/init(_:)-8lydr",
+                "title" : "init(some Collection<Polygon>)",
+                "type" : "init"
+              },
+              {
                 "path" : "\/documentation\/euclid\/bounds\/init(_:)-fb5g",
                 "title" : "init(some Collection<Vertex>)",
                 "type" : "init"
@@ -8844,6 +8849,11 @@
                       {
                         "title" : "Type Properties",
                         "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/euclid\/foundation\/nsattributedstring\/key\/euclidoverlinestyle",
+                        "title" : "static let euclidOverlineStyle: NSAttributedString.Key",
+                        "type" : "property"
                       },
                       {
                         "path" : "\/documentation\/euclid\/foundation\/nsattributedstring\/key\/euclidtextoffset",

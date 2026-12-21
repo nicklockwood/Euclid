@@ -1,5 +1,33 @@
 # Change Log
 
+## [0.10.16](https://github.com/nicklockwood/Euclid/releases/tag/0.10.16) (2026-12-21)
+
+- Added support for underline, overline and strikethrough in text paths and meshes
+- Fixed the last character disappearing when fitting text with extra letter spacing to a path
+- Boolean operations now distinguish overlapping solids from nested cavities based on face winding
+- Fixed gaps in end caps when clipping triangulated meshes, and a crash when the entire mesh was clipped
+- Fixed convex meshes reappearing when inset beyond the point of collapse
+- Fixed `Mesh.isPlanar` returning false when a Boolean subtraction leaves a planar mesh
+- Fixed point containment tests on triangulated faces of convex meshes
+- Fixed distance and nearest point calculations for points outside a planar mesh
+- Fixed gaps when interpolating backwards around a closed path more than once
+- Fixed rotation and uniform scaling of lines that don't pass through the origin
+- Fixed intersection tests for overlapping line segments and distance calculations near segment endpoints
+- Fixed line-to-polygon distances and missed intersections when the line lies in the polygon's plane
+- Added a faster `Bounds` initializer for collections of polygons
+- Mesh bounds are now calculated at construction time and rounded to match transformed vertices
+- Fixed stale mesh bounds after repairing holes or changing the vertex count with `Mesh.mapPolygons()`
+- Fixed false intersections with inverted bounds
+- `Bounds.undirectedEdges` now omits zero-length edges
+- Fixed `Bounds.minkowskiSum(with:)` ignoring single-point bounds
+- Fixed data races when accessing cached mesh properties from multiple threads
+- Fixed a deadlock when querying a mesh from a cancellation handler during BSP construction
+- Canceled BSP builds are no longer cached
+- Fixed the debugger showing the wrong BSP cache state for a mesh
+- PLY importer now triangulates nonplanar faces instead of dropping them
+- Fixed SceneKit importer dropping the last triangle in strips with an odd number of triangles
+- Fixed incorrect material assignments when importing RealityKit meshes containing both triangles and quads
+
 ## [0.10.15](https://github.com/nicklockwood/Euclid/releases/tag/0.10.15) (2026-12-19)
 
 - Added support for importing multiple solids from a single ASCII STL file
