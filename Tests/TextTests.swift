@@ -303,6 +303,26 @@ final class TextTests: XCTestCase {
         }
     }
 
+    func testTrackingDoesNotClipTheLastGlyphOnAFittedGuide() {
+        let font = CTFontCreateWithName("Helvetica" as CFString, 1, nil)
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: font, .init(kCTTrackingAttributeName as String): 1.0,
+        ]
+        for string in ["H", "HH"] {
+            let text = NSAttributedString(string: string, attributes: attributes)
+            let plain = Path.text(text)
+            let line = CTLineCreateWithAttributedString(text)
+            let width = CTLineGetTypographicBounds(line, nil, nil, nil) - CTLineGetTrailingWhitespaceWidth(line)
+            let guide = Path.line(.zero, [width, 0])
+            let fitted = Path.text(text, along: guide, stretchToFit: true)
+            XCTAssertEqual(fitted.count, string.count)
+            XCTAssertEqual(Bounds(fitted).min, Bounds(plain).min, accuracy: epsilon)
+            XCTAssertEqual(Bounds(fitted).max, Bounds(plain).max, accuracy: epsilon)
+            let closed = Path.rectangle(width: 2, height: 2)
+            XCTAssertEqual(Path.text(text, along: closed, stretchToFit: true).count, string.count)
+        }
+    }
+
     func testTextAlongPathClipsOpenGuidesAndWrapsClosedGuides() {
         let font = CTFontCreateWithName("Courier" as CFString, 10, nil)
         let text = "HHHH"

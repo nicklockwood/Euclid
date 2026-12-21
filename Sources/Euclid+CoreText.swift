@@ -782,6 +782,7 @@ private extension NSAttributedString {
                 let runOffset = offset + (attributes[.euclidTextOffset] as? Vector ?? .zero)
                 guard runOffset.isFinite else { continue }
                 let textMatrix = CTRunGetTextMatrix(run)
+                let tracking = attributes[.init(kCTTrackingAttributeName as String)] as? CGFloat ?? 0
 
                 let decorations = font.decorationHeights(attributes)
                 if !decorations.isEmpty, CTRunGetGlyphCount(run) > 0 {
@@ -835,8 +836,10 @@ private extension NSAttributedString {
                     if let guide {
                         var advance = CGSize.zero
                         CTRunGetAdvances(run, range, &advance)
+                        // Tracking moves the next glyph, but isn't part of this glyph's midpoint.
+                        // Including it can clip the last glyph even on a fitted guide.
                         guard let placement = guide.transform(
-                            at: Vector(position), advance: advance.width * scale,
+                            at: Vector(position), advance: (advance.width - tracking) * scale,
                             offset: runOffset, rotation: rotation
                         ) else { continue }
                         transform = placement
