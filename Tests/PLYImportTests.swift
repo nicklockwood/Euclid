@@ -10,6 +10,29 @@
 import XCTest
 
 final class PLYImportTests: XCTestCase {
+    func testNonplanarPLYFace() throws {
+        let mesh = try XCTUnwrap(Mesh(plyString: """
+        ply
+        format ascii 1.0
+        element vertex 5
+        property float x
+        property float y
+        property float z
+        element face 2
+        property list uchar int vertex_indices
+        end_header
+        0 0 0
+        1 0 0
+        1 1 0.1
+        0 1 0
+        2 0 0
+        4 0 1 2 3
+        3 1 4 2
+        """))
+        XCTAssertEqual(mesh.triangulate().polygons.count, 3)
+        XCTAssertEqual(mesh.bounds.min.x, 0)
+    }
+
     func testDiffuseRGBAProperties() throws {
         var diffuse = source
         for name in ["red", "green", "blue", "alpha"] {

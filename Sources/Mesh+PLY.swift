@@ -198,7 +198,7 @@ private extension StringLines {
         var polygons = [Polygon]()
         func appendFace(_ indices: [Int]) -> Bool {
             guard indices.allSatisfy(vertices.indices.contains) else { return false }
-            if let polygon = Polygon(indices.map { vertices[$0] }) { polygons.append(polygon) }
+            polygons += [Polygon](indices.map { vertices[$0] }, material: nil, isCancelled: isCancelled)
             return true
         }
         let fields = ["x", "y", "z", "nx", "ny", "nz", "u", "v", "s", "t", "red", "green", "blue", "alpha"]
