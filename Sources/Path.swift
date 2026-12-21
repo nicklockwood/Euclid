@@ -303,7 +303,7 @@ public extension Path {
                     isCancelled: isCancelled
                 )
                 if step != nil { return selected.subpaths }
-                return selected.subpaths.map { subpath in
+                return selected.subpaths.reversed().map { subpath in
                     let points = subpath.points.reversed().map { point -> PathPoint in
                         var point = point
                         if let orientation = point.orientation {
@@ -344,6 +344,7 @@ public extension Path {
                         isCancelled: isCancelled
                     ))
                 }
+                if let step, step < 0 { laps.reverse() }
                 return laps.flatMap(\.subpaths)
             }
             if let step, distance > 0 {

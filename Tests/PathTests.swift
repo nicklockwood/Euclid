@@ -1581,6 +1581,20 @@ final class PathTests: XCTestCase {
 }
 
 extension PathTests {
+    func testDescendingMultipleLaps() {
+        let path = Path.square(size: 1)
+        for result in [
+            path.interpolated(from: 5, to: 0),
+            path.interpolated(from: 5, to: 0, step: 0.5),
+            path.interpolated(from: 0, to: 5, step: -0.5),
+        ] {
+            XCTAssertEqual(result.subpaths.count, 2)
+            XCTAssertEqual(result.points.first?.position, path.interpolatedPoint(at: 5)?.position)
+            XCTAssertEqual(result.subpaths.first?.points.last?.position, result.subpaths.last?.points.first?.position)
+            XCTAssertEqual(result.points.last?.position, path.points.first?.position)
+        }
+    }
+
     func testInterpolatedPathClampsWrapsAndPreservesSubpaths() throws {
         let square = Path.square()
         for i in 0 ..< 100 {
