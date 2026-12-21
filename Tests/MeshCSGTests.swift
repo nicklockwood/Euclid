@@ -12,6 +12,16 @@ import XCTest
 final class MeshCSGTests: XCTestCase {
     // MARK: Subtraction / Difference
 
+    func testPlanarityAfterDifference() {
+        let sheet = Path.square(size: 2)
+        let face = Mesh.fill(sheet)
+        let sheets = face.merge(face.translated(by: [0, 0, 3]))
+        XCTAssertFalse(sheets.isPlanar)
+        let remainder = sheets.subtracting(.cube(center: [0, 0, 3], size: 2.5))
+        XCTAssertEqual(remainder.isPlanar, Mesh(remainder.polygons).isPlanar)
+        XCTAssertEqual(remainder.inset(by: 0.25).bounds.size, [1.5, 1.5, 0])
+    }
+
     func testSubtractCoincidingBoxes() {
         let a = Mesh.cube()
         let b = Mesh.cube()

@@ -244,7 +244,7 @@ public extension Mesh {
             bsp: nil, // TODO: Is there a cheap way to calculate this?
             isConvex: false,
             isWatertight: nil,
-            isPlanar: planarIfSet,
+            isPlanar: planarIfSet == true ? true : nil,
             submeshes: nil // TODO: can this be preserved?
         )
     }
