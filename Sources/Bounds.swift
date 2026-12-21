@@ -146,6 +146,20 @@ public extension Bounds {
         }
     }
 
+    /// Creates a bounds from a collection of polygons.
+    /// - Parameter polygons: A collection of polygons that the bounds contains.
+    init(_ polygons: some Collection<Polygon>) {
+        var min = Bounds.empty.min
+        var max = Bounds.empty.max
+        for polygon in polygons {
+            for vertex in polygon.vertices {
+                min = Euclid.min(min, vertex.position)
+                max = Euclid.max(max, vertex.position)
+            }
+        }
+        self.init(min: min, max: max)
+    }
+
     /// Creates a bounds from a collection of bounds.
     /// - Parameter bounds: A collection of existing bounds that the bounds contains.
     init(_ bounds: some Collection<Bounds>) {

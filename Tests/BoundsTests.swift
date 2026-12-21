@@ -16,6 +16,12 @@ final class BoundsTests: XCTestCase {
         XCTAssertFalse(Bounds(min: .zero, max: [1, .infinity, 1]).isFinite)
     }
 
+    func testBoundsOfPolygonCollection() {
+        let polygons = Mesh.cube().polygons.dropFirst(2)
+        XCTAssertEqual(Bounds(polygons), Bounds(polygons.flatMap(\.vertices)))
+        XCTAssertEqual(Bounds(polygons.prefix(0)), .empty)
+    }
+
     // MARK: Union
 
     func testUnionOfCoincidingBounds() {

@@ -326,7 +326,7 @@ extension [Polygon] {
             let (position, info) = element
             positionCache[position] = info.planes.insetPosition(for: position, by: distance)
         }
-        let sourceBounds = Bounds(source.flatMap(\.vertices))
+        let sourceBounds = Bounds(source)
         let isConvexSurface = source.isConvexSurface
         if isConvexSurface {
             for (index, position) in positionCache.keys.enumerated() {
@@ -364,7 +364,7 @@ extension [Polygon] {
         guard distance > 0, isConvexSurface else {
             return polygons.mergingVertices(withPrecision: epsilon, isCancelled: isCancelled)
         }
-        let insetBounds = Bounds(polygons.flatMap(\.vertices))
+        let insetBounds = Bounds(polygons)
         return sourceBounds.contains(insetBounds) ? polygons
             .mergingVertices(withPrecision: epsilon, isCancelled: isCancelled) : []
     }
