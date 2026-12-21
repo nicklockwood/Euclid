@@ -58,7 +58,7 @@ extension Mesh: CustomDebugStringConvertible {
             "isWatertight": storage.watertightIfSet.map { "\($0)" } ?? "unset",
             "isPlanar": storage.planarIfSet.map { "\($0)" } ?? "unset",
             "isKnownConvex": storage.isKnownConvex,
-            "bsp": storage.bspIfSet == nil ? "set" : "unset",
+            "bsp": storage.bspIfSet == nil ? "unset" : "set",
         ], displayStyle: .struct)
     }
 }
