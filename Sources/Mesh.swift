@@ -263,6 +263,9 @@ public extension Mesh {
         let polygons = polygons.map(transform)
         // Check if changes affect shape
         for (old, new) in zip(self.polygons, polygons) {
+            guard old.vertices.count == new.vertices.count else {
+                return .init(polygons)
+            }
             for (old, new) in zip(old.vertices, new.vertices) where old.position != new.position {
                 return .init(polygons)
             }

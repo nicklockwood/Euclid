@@ -14,6 +14,17 @@ import CoreText
 #endif
 
 final class MeshTests: XCTestCase {
+    // MARK: Bounds and caches
+
+    func testMapPolygonsAddingVertexUpdatesBounds() {
+        let mesh = Mesh([Polygon(unchecked: [[0, 0], [1, 0], [1, 1]])])
+        XCTAssertEqual(mesh.bounds.min, .zero)
+        let mapped = mesh.mapPolygons { _ in
+            Polygon(unchecked: [[0, 0], [1, 0], [1, 1], [-1, 1]])
+        }
+        XCTAssertEqual(mapped.bounds.min, [-1, 0, 0])
+    }
+
     // MARK: uniqueEdges
 
     func testUniqueEdgesForCube() {
