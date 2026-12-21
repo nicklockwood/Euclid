@@ -158,6 +158,9 @@ extension Mesh: PointComparable {
     ///   - isCancelled: A closure that returns `true` when the operation should stop.
     /// - Returns: The nearest point on the mesh, or the best partial result if cancelled.
     public func nearestPoint(to point: Vector, isCancelled: CancellationHandler) -> Vector {
+        if isPlanar {
+            return polygons.nearestPoint(to: point, isCancelled: isCancelled)
+        }
         guard isKnownConvex else {
             return bsp(isCancelled: isCancelled).nearestPoint(to: point, isCancelled: isCancelled)
         }

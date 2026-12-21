@@ -122,6 +122,15 @@ final class MeshTests: XCTestCase {
         XCTAssertTrue(rebuilt.intersects(point))
     }
 
+    func testDistanceOutsidePlanarFill() {
+        let square = Path.square(size: 2)
+        for mesh in [Mesh.fill(square), Mesh.fill(square, faces: .front)] {
+            XCTAssertEqual(mesh.nearestPoint(to: [4, 0]), [1, 0])
+            XCTAssertEqual(mesh.distance(from: Vector(4, 0)), 3, accuracy: 1e-8)
+            XCTAssertEqual(mesh.nearestPoint(to: [0, 0, -1]), .zero)
+        }
+    }
+
     func testNearestPointOnConvexMesh() {
         let cube = Mesh.cube()
         XCTAssertEqual(cube.nearestPoint(to: .zero), .zero)
