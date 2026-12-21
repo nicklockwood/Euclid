@@ -122,7 +122,7 @@ extension Mesh: Transformable {
     public func translated(by distance: Vector) -> Mesh {
         distance.isZero ? self : Mesh(
             unchecked: polygons.translated(by: distance),
-            bounds: boundsIfSet?.translated(by: distance),
+            bounds: bounds.translated(by: distance).quantized,
             bsp: nil, // TODO: Make BSP transformable
             isConvex: isKnownConvex,
             isWatertight: watertightIfSet,
@@ -164,13 +164,21 @@ extension Mesh: Transformable {
 
 private extension Mesh {
     func applying(scale: Vector, rotation: Rotation = .identity, translation: Vector = .zero) -> Mesh {
-        let (scaled, repaired) = polygons.scaledPreservingPlanarity(by: scale)
+        let isUniform = scale.isUniform
+        let scale = (isUniform ? Vector(size: scale.x) : scale).clampedToScaleLimit()
+        let skipScale = isUniform && scale.x.isApproximatelyEqual(to: 1)
+        let (scaled, repaired) = skipScale ? (polygons, false) :
+            polygons.scaledPreservingPlanarity(by: scale, isUniform: isUniform)
         let polygons = scaled.rotated(by: rotation).translated(by: translation)
-        let bounds = rotation.isIdentity && !repaired ?
-            boundsIfSet?.scaled(by: scale).translated(by: translation) : nil
+        var transformedBounds: Bounds?
+        if rotation.isIdentity, !repaired {
+            // Match vertex rounding after each step so touching faces share exact bounds.
+            let scaledBounds = skipScale ? bounds : bounds.scaled(by: scale).quantized
+            transformedBounds = translation.isZero ? scaledBounds : scaledBounds.translated(by: translation).quantized
+        }
         return Mesh(
             unchecked: polygons,
-            bounds: bounds,
+            bounds: transformedBounds,
             bsp: nil, // TODO: Make BSP transformable
             isConvex: !repaired && isKnownConvex,
             isWatertight: repaired ? nil : watertightIfSet,
@@ -180,13 +188,14 @@ private extension Mesh {
     }
 }
 
+private extension Bounds {
+    var quantized: Bounds {
+        Bounds(min: min._quantized(), max: max._quantized())
+    }
+}
+
 private extension [Polygon] {
-    func scaledPreservingPlanarity(by scale: Vector) -> (polygons: [Polygon], repaired: Bool) {
-        let isUniform = scale.isUniform
-        let scale = (isUniform ? Vector(size: scale.x) : scale).clampedToScaleLimit()
-        if isUniform, scale.x.isApproximatelyEqual(to: 1) {
-            return (self, false)
-        }
+    func scaledPreservingPlanarity(by scale: Vector, isUniform: Bool) -> (polygons: [Polygon], repaired: Bool) {
         let flip = isFlippedScale(scale)
         let inverse = Vector(1 / scale.x, 1 / scale.y, 1 / scale.z)
         var result = [Polygon]()

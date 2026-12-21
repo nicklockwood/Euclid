@@ -16,6 +16,17 @@ import CoreText
 final class MeshTests: XCTestCase {
     // MARK: Bounds and caches
 
+    func testMeshBoundsIncludeAllVertices() {
+        let a = Mesh([Polygon(unchecked: [[2, 3, 1], [4, 3, 1], [2, 5, 1]])])
+        let b = a.translated(by: [-8, 2, 6])
+        let bounds = Bounds(min: [-6, 3, 1], max: [4, 7, 7])
+        XCTAssertEqual(Mesh([]).bounds, .empty)
+        XCTAssertEqual(a.bounds, Bounds(min: [2, 3, 1], max: [4, 5, 1]))
+        XCTAssertEqual(a.merge(b).bounds, bounds)
+        XCTAssertEqual(Mesh.merge([.empty, a, b]).bounds, bounds)
+        XCTAssertEqual(Mesh(a.polygons + b.polygons).bounds, bounds)
+    }
+
     func testMapPolygonsAddingVertexUpdatesBounds() {
         let mesh = Mesh([Polygon(unchecked: [[0, 0], [1, 0], [1, 1]])])
         XCTAssertEqual(mesh.bounds.min, .zero)

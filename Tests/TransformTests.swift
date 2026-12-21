@@ -202,14 +202,28 @@ final class TransformTests: XCTestCase {
 
     // MARK: Mesh transforms
 
-    func testBoundsNotPreservedWhenMeshRotated() {
-        let mesh = Mesh.cube()
+    func testRotatedMeshBoundsFitTransformedVertices() {
+        let mesh = Mesh([Polygon(unchecked: [[0, 0], [2, 0], [0, 1]])])
         let transform = Transform(
             scale: [7, 2.0, 0.3],
             rotation: Rotation(axis: [11, 3, -1], angle: .radians(1.3)),
             translation: [-7, 3, 4.5]
         )
-        XCTAssertNil(mesh.transformed(by: transform).boundsIfSet)
+        let transformed = mesh.transformed(by: transform)
+        XCTAssertEqual(transformed.bounds, Bounds(transformed.polygons.flatMap(\.vertices)))
+    }
+
+    func testMeshBoundsMatchQuantizedVertices() {
+        let mesh = Mesh.fill(.square(size: 1))
+        let shift = Vector(1.0 / 3, 0, 0)
+        let scale = Vector(-1.0 / 3, 2, 1)
+        for transformed in [
+            mesh.translated(by: shift),
+            mesh.scaled(by: scale),
+            mesh.transformed(by: Transform(scale: scale, translation: shift)),
+        ] {
+            XCTAssertTrue(transformed.bounds == Bounds(transformed.polygons))
+        }
     }
 
     func testBoundsPreservedWhenTransformingMeshWithoutRotation() {
@@ -219,7 +233,7 @@ final class TransformTests: XCTestCase {
             rotation: .identity,
             translation: [-7, 3, 4.5]
         )
-        XCTAssertNotNil(mesh.transformed(by: transform).boundsIfSet)
+        XCTAssertEqual(mesh.transformed(by: transform).bounds, mesh.bounds.transformed(by: transform))
     }
 
     func testScalingTriangulatesFacesThatBecomeNonPlanar() {

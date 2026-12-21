@@ -54,7 +54,7 @@ extension Mesh: CustomDebugStringConvertible {
 
     public var customMirror: Mirror {
         Mirror(self, children: [
-            "bounds": storage.boundsIfSet.map { "\($0)" } ?? "unset",
+            "bounds": "\(bounds)",
             "isWatertight": storage.watertightIfSet.map { "\($0)" } ?? "unset",
             "isPlanar": storage.planarIfSet.map { "\($0)" } ?? "unset",
             "isKnownConvex": storage.isKnownConvex,
@@ -209,7 +209,7 @@ public extension Mesh {
     func replacing(_ old: Material?, with new: Material?) -> Mesh {
         Mesh(
             unchecked: polygons.mapMaterials { $0 == old ? new : $0 },
-            bounds: boundsIfSet,
+            bounds: bounds,
             bsp: nil, // TODO: Can we update this directly?
             isConvex: isKnownConvex,
             isWatertight: watertightIfSet,
@@ -222,7 +222,7 @@ public extension Mesh {
     func withMaterial(_ material: Material?) -> Mesh {
         Mesh(
             unchecked: polygons.mapMaterials { _ in material },
-            bounds: boundsIfSet,
+            bounds: bounds,
             bsp: nil, // TODO: Can we update this directly?
             isConvex: isKnownConvex,
             isWatertight: watertightIfSet,
@@ -235,7 +235,7 @@ public extension Mesh {
     func withoutVertexColors() -> Mesh {
         Mesh(
             unchecked: polygons.withoutVertexColors(),
-            bounds: boundsIfSet,
+            bounds: bounds,
             bsp: nil, // TODO: Can we update this directly?
             isConvex: isKnownConvex,
             isWatertight: watertightIfSet,
@@ -248,7 +248,7 @@ public extension Mesh {
     func mapVertexColors(_ transform: (Color) -> Color?) -> Mesh {
         Mesh(
             unchecked: polygons.mapVertexColors(transform),
-            bounds: boundsIfSet,
+            bounds: bounds,
             bsp: nil, // TODO: Can we update this directly?
             isConvex: isKnownConvex,
             isWatertight: watertightIfSet,
@@ -272,7 +272,7 @@ public extension Mesh {
         }
         return Mesh(
             unchecked: polygons,
-            bounds: boundsIfSet,
+            bounds: bounds,
             bsp: nil, // TODO: Can we update this directly?
             isConvex: isKnownConvex,
             isWatertight: watertightIfSet,
@@ -286,13 +286,9 @@ public extension Mesh {
     /// - Returns: A new mesh that includes all polygons from both meshes.
     /// - Note: No attempt is made to deduplicate or join meshes. Polygons are neither split nor removed.
     func merge(_ mesh: Mesh) -> Mesh {
-        var boundsIfSet: Bounds?
-        if let ab = self.boundsIfSet, let bb = mesh.boundsIfSet {
-            boundsIfSet = ab.union(bb)
-        }
-        return Mesh(
+        Mesh(
             unchecked: polygons + mesh.polygons,
-            bounds: boundsIfSet,
+            bounds: bounds.union(mesh.bounds),
             bsp: nil, // TODO: Can we merge these directly?
             isConvex: false,
             isWatertight: nil,
@@ -309,16 +305,16 @@ public extension Mesh {
         if meshes.count <= 1 {
             return meshes.first ?? .empty
         }
-        var allBoundsSet = true
+        var bounds = Bounds.empty
         var polygons = [Polygon]()
         polygons.reserveCapacity(meshes.reduce(0) { $0 + $1.polygons.count })
         for mesh in meshes {
-            allBoundsSet = allBoundsSet && mesh.boundsIfSet != nil
+            bounds.formUnion(mesh.bounds)
             polygons += mesh.polygons
         }
         return Mesh(
             unchecked: polygons,
-            bounds: allBoundsSet ? Bounds(meshes) : nil,
+            bounds: bounds,
             bsp: nil, // TODO: Can we merge these directly?
             isConvex: false,
             isWatertight: nil,
@@ -332,7 +328,7 @@ public extension Mesh {
     func inverted() -> Mesh {
         Mesh(
             unchecked: polygons.inverted(),
-            bounds: boundsIfSet,
+            bounds: bounds,
             bsp: nil, // TODO: Can we invert this directly?
             isConvex: false,
             isWatertight: watertightIfSet,
@@ -355,7 +351,7 @@ public extension Mesh {
         let wasCancelled = isCancelled()
         return Mesh(
             unchecked: polygons,
-            bounds: wasCancelled ? nil : boundsIfSet,
+            bounds: wasCancelled ? nil : bounds,
             bsp: nil, // TODO: would it be safe to preserve this?
             isConvex: wasCancelled ? false : isKnownConvex,
             isWatertight: wasCancelled ? nil : watertightIfSet,
@@ -372,7 +368,7 @@ public extension Mesh {
         let wasCancelled = isCancelled()
         return Mesh(
             unchecked: polygons,
-            bounds: wasCancelled ? nil : boundsIfSet,
+            bounds: wasCancelled ? nil : bounds,
             bsp: nil, // TODO: would it be safe to preserve this?
             isConvex: wasCancelled ? false : isKnownConvex,
             isWatertight: wasCancelled ? nil : watertightIfSet,
@@ -397,7 +393,7 @@ public extension Mesh {
         )
         return Mesh(
             unchecked: polygons,
-            bounds: boundsIfSet,
+            bounds: bounds,
             bsp: nil, // TODO: would it be safe to preserve this?
             isConvex: isKnownConvex,
             isWatertight: watertightIfSet,
@@ -419,7 +415,7 @@ public extension Mesh {
         )
         return Mesh(
             unchecked: polygons,
-            bounds: boundsIfSet,
+            bounds: bounds,
             bsp: nil, // TODO: would it be safe to preserve this?
             isConvex: isKnownConvex,
             isWatertight: watertightIfSet,
@@ -442,7 +438,7 @@ public extension Mesh {
             guard !isCancelled() else { return self }
             return Mesh(
                 unchecked: polygons,
-                bounds: boundsIfSet,
+                bounds: bounds,
                 bsp: nil,
                 isConvex: isKnownConvex,
                 isWatertight: true,
@@ -598,7 +594,7 @@ public extension Mesh {
         }
         return Mesh(
             unchecked: polygons,
-            bounds: hadHoles ? nil : boundsIfSet,
+            bounds: hadHoles ? nil : bounds,
             bsp: nil,
             isConvex: false, // TODO: can makeWatertight make this false?
             isWatertight: isWatertight,
@@ -635,7 +631,7 @@ public extension Mesh {
         }
         return Mesh(
             unchecked: result,
-            bounds: boundsIfSet,
+            bounds: bounds,
             bsp: nil,
             isConvex: isKnownConvex && groups.count <= 1,
             isWatertight: watertightIfSet,
@@ -648,7 +644,7 @@ public extension Mesh {
     func flatteningNormals() -> Mesh {
         Mesh(
             unchecked: polygons.flatteningNormals(),
-            bounds: boundsIfSet,
+            bounds: bounds,
             bsp: nil, // TODO: would it be safe to preserve this?
             isConvex: isKnownConvex,
             isWatertight: watertightIfSet,
@@ -663,7 +659,7 @@ public extension Mesh {
     func smoothingNormals(forAnglesGreaterThan threshold: Angle) -> Mesh {
         Mesh(
             unchecked: polygons.smoothingNormals(forAnglesGreaterThan: threshold),
-            bounds: boundsIfSet,
+            bounds: bounds,
             bsp: nil, // TODO: would it be safe to preserve this?
             isConvex: isKnownConvex,
             isWatertight: watertightIfSet,
@@ -676,7 +672,7 @@ public extension Mesh {
     func subdivide() -> Mesh {
         Mesh(
             unchecked: polygons.subdivide(),
-            bounds: boundsIfSet,
+            bounds: bounds,
             bsp: nil, // TODO: would it be safe to preserve this?
             isConvex: isKnownConvex,
             isWatertight: watertightIfSet,
@@ -729,7 +725,6 @@ extension Mesh {
         }
     }
 
-    var boundsIfSet: Bounds? { storage.boundsIfSet }
     var bspIfSet: BSP? { storage.bspIfSet }
     var watertightIfSet: Bool? { storage.watertightIfSet }
     var planarIfSet: Bool? { storage.planarIfSet }
@@ -744,6 +739,7 @@ extension Mesh {
 private extension Mesh {
     final class Storage: Hashable, Bounded, @unchecked Sendable {
         let polygons: [Polygon]
+        let bounds: Bounds
         private let bspLock = NSLock()
         private let watertightLock = NSLock()
         private let planarLock = NSLock()
@@ -772,14 +768,6 @@ private extension Mesh {
                 materialsIfSet = materials
             }
             return materialsIfSet!
-        }
-
-        private(set) var boundsIfSet: Bounds?
-        var bounds: Bounds {
-            if boundsIfSet == nil {
-                boundsIfSet = Bounds(polygons)
-            }
-            return boundsIfSet!
         }
 
         private(set) var isKnownConvex: Bool
@@ -869,7 +857,7 @@ private extension Mesh {
             assert(!isKnownConvex || submeshes?.count ?? 0 <= 1)
             assert(bsp?.isConvex ?? isKnownConvex == isKnownConvex)
             self.polygons = polygons
-            self.boundsIfSet = polygons.isEmpty ? .empty : bounds
+            self.bounds = bounds ?? Bounds(polygons)
             self.bspIfSet = bsp
             self.isKnownConvex = polygons.isEmpty || bsp?.isConvex ?? isKnownConvex
             self.watertightIfSet = polygons.isEmpty ? true : isWatertight

@@ -11,7 +11,7 @@ public extension Mesh {
     func withoutTexcoords() -> Mesh {
         Mesh(
             unchecked: polygons.mapTexcoords { _ in .zero },
-            bounds: boundsIfSet,
+            bounds: bounds,
             bsp: nil, // TODO: Can we update this directly?
             isConvex: isKnownConvex,
             isWatertight: watertightIfSet,
@@ -25,7 +25,7 @@ public extension Mesh {
     func withTextureTransform(_ transform: Transform) -> Mesh {
         Mesh(
             unchecked: polygons.mapTexcoords { $0.transformed(by: transform) },
-            bounds: boundsIfSet,
+            bounds: bounds,
             bsp: nil, // TODO: Can we update this directly?
             isConvex: isKnownConvex,
             isWatertight: watertightIfSet,
@@ -170,7 +170,7 @@ private extension Mesh {
                     material: $0.material
                 )
             },
-            bounds: boundsIfSet,
+            bounds: bounds,
             bsp: nil, // TODO: Can we update this directly?
             isConvex: isKnownConvex,
             isWatertight: watertightIfSet,
