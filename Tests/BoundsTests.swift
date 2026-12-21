@@ -10,6 +10,13 @@
 import XCTest
 
 final class BoundsTests: XCTestCase {
+    func testUndirectedEdgesForDegenerateBounds() {
+        XCTAssertEqual(Path.square(size: 2).bounds.undirectedEdges.count, 4)
+        XCTAssertEqual(Bounds(.zero, .unitZ).undirectedEdges.count, 1)
+        XCTAssertTrue(Bounds(.zero, .zero).undirectedEdges.isEmpty)
+        XCTAssertTrue(Bounds.empty.undirectedEdges.isEmpty)
+    }
+
     func testBoundsIsFinite() {
         XCTAssertTrue(Bounds(.zero, .zero).isFinite)
         XCTAssertFalse(Bounds.empty.isFinite)

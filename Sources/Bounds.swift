@@ -203,21 +203,14 @@ public extension Bounds {
     /// An unordered set of bounds edges.
     /// The direction of each edge is normalized relative to the origin to simplify edge-equality comparisons.
     var undirectedEdges: Set<LineSegment> {
+        guard !hasNegativeVolume else { return [] }
         let corners = corners
-        return [
-            LineSegment(uncheckedUndirected: corners[0], corners[1]),
-            LineSegment(uncheckedUndirected: corners[0], corners[3]),
-            LineSegment(uncheckedUndirected: corners[0], corners[4]),
-            LineSegment(uncheckedUndirected: corners[1], corners[2]),
-            LineSegment(uncheckedUndirected: corners[1], corners[5]),
-            LineSegment(uncheckedUndirected: corners[2], corners[3]),
-            LineSegment(uncheckedUndirected: corners[6], corners[2]),
-            LineSegment(uncheckedUndirected: corners[6], corners[5]),
-            LineSegment(uncheckedUndirected: corners[6], corners[7]),
-            LineSegment(uncheckedUndirected: corners[7], corners[3]),
-            LineSegment(uncheckedUndirected: corners[7], corners[4]),
-            LineSegment(uncheckedUndirected: corners[5], corners[4]),
+        let edges = [
+            (0, 1), (1, 2), (2, 3), (3, 0),
+            (4, 5), (5, 6), (6, 7), (7, 4),
+            (0, 4), (1, 5), (2, 6), (3, 7),
         ]
+        return Set(edges.compactMap { LineSegment(undirected: corners[$0], corners[$1]) })
     }
 
     /// Creates a new bounds that contains both the specified bounds and this one.
