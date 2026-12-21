@@ -1822,7 +1822,9 @@ extension Polygon {
         // TODO: figure out why this can fail while plane.intersects passes
         // assert(plane.isApproximatelyEqual(to: other.plane))
         assert(other.vertices.allSatisfy(plane.intersects))
-        guard bounds.inset(by: epsilon).intersects(other.bounds) else {
+        // Insetting a flat polygon inverts its zero-width axis. Keep the merge
+        // tolerance on each axis without rejecting the entire bounds.
+        if bounds.inset(by: epsilon).isSeparated(from: other.bounds) {
             return nil
         }
 

@@ -252,11 +252,7 @@ public extension Bounds {
     /// - Parameter other: The bounds to compare.
     /// - Returns: `true` if the bounds intersect, and `false` otherwise.
     func intersects(_ other: Bounds) -> Bool {
-        !(
-            other.max.x + epsilon < min.x || other.min.x > max.x + epsilon ||
-                other.max.y + epsilon < min.y || other.min.y > max.y + epsilon ||
-                other.max.z + epsilon < min.z || other.min.z > max.z + epsilon
-        )
+        !hasNegativeVolume && !other.hasNegativeVolume && !isSeparated(from: other)
     }
 
     /// Returns a Boolean value that indicates whether the specified bounds is fully contained by the receiver.
@@ -306,6 +302,13 @@ extension Bounds {
     /// A Boolean value that indicates the bounds has a negative volume.
     var hasNegativeVolume: Bool {
         max.x < min.x || max.y < min.y || max.z < min.z
+    }
+
+    /// Tests for a separating axis without requiring either bounds to have positive thickness.
+    func isSeparated(from other: Bounds) -> Bool {
+        other.max.x + epsilon < min.x || other.min.x > max.x + epsilon ||
+            other.max.y + epsilon < min.y || other.min.y > max.y + epsilon ||
+            other.max.z + epsilon < min.z || other.min.z > max.z + epsilon
     }
 
     /// Planes representing the edges of the bounds.

@@ -89,6 +89,15 @@ final class BoundsTests: XCTestCase {
 
     // MARK: Intersection
 
+    func testDisjointIntersectionRemainsEmpty() {
+        let a = Bounds(min: .zero, max: [1, 1, 1])
+        let empty = a.intersection(a.translated(by: [2, 0, 0]))
+        let enclosing = Bounds(min: [-5, -5, -5], max: [5, 5, 5])
+        XCTAssertFalse(empty.intersects(enclosing))
+        XCTAssertFalse(enclosing.intersects(empty))
+        XCTAssertTrue(enclosing.intersects(Bounds(.zero, .zero)))
+    }
+
     func testIntersectionOfCoincidingBounds() {
         let a = Bounds(min: -.one, max: .one)
         let b = Bounds(min: -.one, max: .one)
