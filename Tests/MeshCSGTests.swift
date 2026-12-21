@@ -1374,6 +1374,17 @@ final class MeshCSGTests: XCTestCase {
         XCTAssertEqual(b.bounds, .init([0, -0.5], [0.5, 0.5]))
     }
 
+    func testClipMissingSphere() throws {
+        let plane = try XCTUnwrap(Plane(normal: [1, 1, 1], pointOnPlane: [0.75, 0.75, 0.75]))
+        XCTAssertTrue(Mesh.sphere(radius: 1, slices: 12).clipped(to: plane, fill: Color.red).isEmpty)
+    }
+
+    func testCapOnTriangulatedCube() {
+        let clipped = Mesh.cube(size: 2).triangulate().clipped(to: .xy, fill: Color.red)
+        XCTAssertTrue(Mesh(clipped.polygons).isWatertight)
+        XCTAssertEqual(clipped.isWatertight, Mesh(clipped.polygons).isWatertight)
+    }
+
     func testClipToPlaneWithFillPollsForCancellation() {
         nonisolated(unsafe) var cancellationChecks = 0
         _ = Mesh.cube().clipped(to: .yz, fill: Color.white) {

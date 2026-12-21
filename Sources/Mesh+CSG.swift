@@ -883,7 +883,7 @@ public extension Mesh {
                 isPlanar: planarIfSet == true ? true : nil,
                 submeshes: !wasCancelled && isKnownConvex ? submeshesIfEmpty : nil
             )
-            guard let material = fill, !wasCancelled else {
+            guard let material = fill, !mesh.isEmpty, !wasCancelled else {
                 return mesh
             }
             // Project each corner of mesh bounds onto plane to find radius
@@ -908,13 +908,20 @@ public extension Mesh {
             )
             .rotated(by: rotationBetweenNormalizedVectors(.unitZ, -plane.normal))
             .translated(by: plane.normal * plane.w)
-            // Clip rect
+            let cap = BSP(self, isCancelled).clip([rect], .lessThanEqual, isCancelled)
+            // A cap edge can span several cut edges, or vice versa.
+            var polygons = mesh.polygons + cap
+            let holes = polygons.holeEdges(isCancelled: isCancelled)
+            if !holes.isEmpty {
+                polygons = polygons.insertingEdgeVertices(with: holes, isCancelled: isCancelled)
+            }
+            guard !isCancelled() else { return mesh }
             return Mesh(
-                unchecked: mesh.polygons + BSP(self, isCancelled).clip([rect], .lessThanEqual, isCancelled),
+                unchecked: polygons,
                 bounds: nil,
                 bsp: nil,
                 isConvex: isKnownConvex,
-                isWatertight: isWatertight,
+                isWatertight: holes.isEmpty ? true : nil,
                 isPlanar: planarIfSet == true ? true : nil,
                 submeshes: isKnownConvex ? submeshesIfEmpty : nil
             )
