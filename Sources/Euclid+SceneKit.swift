@@ -718,23 +718,17 @@ public extension Mesh {
                     }
                 }
             case .triangleStrip:
-                // TODO: fix the math here
                 let channelIndexCount = element.primitiveCount + 2
                 if channelIndexCount * channelCount > indexCount {
                     throw IOError("Triangle strip index count exceeds SCNGeometry element index count")
                 }
-                for i in stride(from: 0, to: element.primitiveCount - 1, by: 2) {
+                for i in 0 ..< element.primitiveCount {
+                    // Consecutive triangles in a strip have opposite index order.
+                    let even = i.isMultiple(of: 2)
                     try Polygon([
-                        vertex(at: i, channelIndexCount: channelIndexCount),
+                        vertex(at: even ? i : i + 2, channelIndexCount: channelIndexCount),
                         vertex(at: i + 1, channelIndexCount: channelIndexCount),
-                        vertex(at: i + 2, channelIndexCount: channelIndexCount),
-                    ], material: material).map {
-                        polygons.append($0)
-                    }
-                    try Polygon([
-                        vertex(at: i + 3, channelIndexCount: channelIndexCount),
-                        vertex(at: i + 2, channelIndexCount: channelIndexCount),
-                        vertex(at: i + 1, channelIndexCount: channelIndexCount),
+                        vertex(at: even ? i + 2 : i, channelIndexCount: channelIndexCount),
                     ], material: material).map {
                         polygons.append($0)
                     }

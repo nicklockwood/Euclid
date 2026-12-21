@@ -14,6 +14,17 @@ import SceneKit
 import XCTest
 
 final class SceneKitTests: XCTestCase {
+    func testOddTriangleStripLengths() throws {
+        let vertices: [SCNVector3] = [.init(0, 0, 0), .init(0, 1, 0), .init(1, 0, 0), .init(1, 1, 0), .init(2, 0, 0)]
+        for count in 1 ... 3 {
+            let element = SCNGeometryElement(indices: (0 ..< count + 2).map(Int32.init), primitiveType: .triangleStrip)
+            let geometry = SCNGeometry(sources: [SCNGeometrySource(vertices: vertices)], elements: [element])
+            let mesh = try XCTUnwrap(Mesh(geometry))
+            XCTAssertEqual(mesh.polygons.count, count)
+            XCTAssertTrue(mesh.polygons.allSatisfy { $0.plane.normal == -.unitZ })
+        }
+    }
+
     func testVertexColorsDecodeSRGBWithoutGammaCorrectingAlpha() throws {
         let color = Color(red: 0.5, green: 0.25, blue: 0.75, alpha: 0.4)
         let mesh = Mesh.cube().mapVertexColors { _ in color }
