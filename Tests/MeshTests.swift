@@ -25,6 +25,18 @@ final class MeshTests: XCTestCase {
         XCTAssertEqual(mapped.bounds.min, [-1, 0, 0])
     }
 
+    func testMakeWatertightUpdatesBoundsAfterMergingVertices() {
+        let z = epsilon / 2
+        let mesh = Mesh([
+            Polygon(unchecked: [[0, 0], [1, 0], [0, 1]]),
+            Polygon(unchecked: [[0, 1, z], [1, 0, z], [0, 0, z]]),
+        ])
+        XCTAssertGreaterThan(mesh.bounds.max.z, 0)
+        let repaired = mesh.makeWatertight()
+        XCTAssertTrue(repaired.isWatertight)
+        XCTAssertTrue(repaired.bounds.max.z.isZero)
+    }
+
     // MARK: uniqueEdges
 
     func testUniqueEdgesForCube() {

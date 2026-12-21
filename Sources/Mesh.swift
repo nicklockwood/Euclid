@@ -453,6 +453,7 @@ public extension Mesh {
         var holeEdges = polygons.holeEdges(isCancelled: isCancelled), polygons = polygons
         // A cancelled scan returns partial edges, not a valid watertightness result.
         guard !isCancelled() else { return self }
+        let hadHoles = !holeEdges.isEmpty
         var precision = epsilon
         while !holeEdges.isEmpty, !isCancelled() {
             let merged = polygons
@@ -597,7 +598,7 @@ public extension Mesh {
         }
         return Mesh(
             unchecked: polygons,
-            bounds: boundsIfSet,
+            bounds: hadHoles ? nil : boundsIfSet,
             bsp: nil,
             isConvex: false, // TODO: can makeWatertight make this false?
             isWatertight: isWatertight,
