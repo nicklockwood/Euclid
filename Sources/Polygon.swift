@@ -1390,32 +1390,6 @@ extension Collection<Polygon> {
         }
         return polygonsByMaterial
     }
-
-    /// Group by touching vertices
-    func groupedBySubmesh() -> [[Polygon]] {
-        var submeshes = [[Polygon]]()
-        var points = [Set<Vector>]()
-        for poly in self {
-            let positions = Set(poly.vertices.map(\.position))
-            var lastMatch: Int?
-            for i in points.indices.reversed() where !points[i].isDisjoint(with: positions) {
-                submeshes[i].append(poly)
-                points[i].formUnion(positions)
-                if let j = lastMatch {
-                    for p in submeshes.remove(at: j) where !submeshes[i].contains(p) {
-                        submeshes[i].append(p)
-                    }
-                    points[i].formUnion(points.remove(at: j))
-                }
-                lastMatch = i
-            }
-            if lastMatch == nil {
-                submeshes.append([poly])
-                points.append(positions)
-            }
-        }
-        return submeshes
-    }
 }
 
 private extension [Polygon] {

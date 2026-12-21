@@ -127,7 +127,10 @@ public extension Mesh {
     var polygons: [Polygon] { storage.polygons }
 
     /// The distinct (disconnected) submeshes that make up the mesh.
-    var submeshes: [Mesh] { storage.submeshes }
+    var submeshes: [Mesh] {
+        let parts = storage.components(isCancelled: { false })
+        return parts.isEmpty ? [self] : parts
+    }
 
     /// The polygons in the mesh, grouped by material.
     var polygonsByMaterial: [Material?: [Polygon]] {
@@ -736,6 +739,71 @@ extension Mesh {
     }
 }
 
+private extension Bounds {
+    var hasPositiveVolume: Bool {
+        max.x > min.x && max.y > min.y && max.z > min.z
+    }
+}
+
+extension Mesh {
+    /// Outward shells can be clipped independently. Keep each inward shell with its
+    /// enclosing solid so that a cut through a cavity leaves an opening in the cap.
+    /// An empty array means the original mesh can be used directly.
+    func overlappingSolids(isCancelled: CancellationHandler) -> [Mesh] {
+        guard bounds.hasPositiveVolume, bspIfSet?.isComposite != false else { return [] }
+        let parts = storage.components(isCancelled: isCancelled)
+        guard parts.count > 1 else { return [] }
+        var solids = [Mesh](), cavities = [Mesh]()
+        for part in parts {
+            guard !isCancelled(), part.bounds.hasPositiveVolume else { return [] }
+            let volume = part.signedVolume
+            if volume > 0 {
+                solids.append(part)
+            } else if volume < 0 {
+                cavities.append(part)
+            } else {
+                return []
+            }
+        }
+        guard !solids.isEmpty, parts.allSatisfy({ !isCancelled() && $0.isWatertight }) else { return [] }
+        if solids.count == 1 { return [self] }
+
+        // Interleaved but disjoint shells (e.g. concentric rings) already form a valid BSP.
+        // Test the largest bounds first so an enclosing shell is found before its bubbles.
+        let ordered = solids.sorted { $0.bounds.size.lengthSquared > $1.bounds.size.lengthSquared }
+        func overlaps() -> Bool {
+            for (i, a) in ordered.enumerated() {
+                for b in ordered.dropFirst(i + 1) {
+                    guard !isCancelled() else { return false }
+                    let bounds = a.bounds.intersection(b.bounds)
+                    guard bounds.hasPositiveVolume else { continue }
+                    // The smaller shell cannot enclose the larger one. If they overlap,
+                    // some of its surface must be inside the larger shell.
+                    let tree = a.bsp(isCancelled: isCancelled)
+                    if let point = b.polygons.first?.vertices.first?.position,
+                       tree.intersects(point, isCancelled: isCancelled) { return true }
+                    let faces = b.polygons.filter { $0.bounds.intersects(bounds) }
+                    if !tree.clip(faces, .lessThan, isCancelled).isEmpty { return true }
+                }
+            }
+            return false
+        }
+        guard overlaps() else { return [] }
+        guard !cavities.isEmpty else { return solids }
+        var groups = solids.map { [$0] }
+        for cavity in cavities {
+            guard !isCancelled(), let point = cavity.polygons.first?.vertices.first?.position,
+                  let owner = solids.indices.filter({
+                      solids[$0].bounds.contains(cavity.bounds) &&
+                          solids[$0].intersects(point, isCancelled: isCancelled)
+                  }).min(by: { solids[$0].signedVolume < solids[$1].signedVolume })
+            else { return [] }
+            groups[owner].append(cavity)
+        }
+        return groups.map { .merge($0) }
+    }
+}
+
 #if compiler(<6) && !canImport(Darwin)
 
 // swift-corelibs-foundation added NSLocking.withLock in Swift 6.
@@ -818,14 +886,18 @@ private extension Mesh {
 
         func bsp(isCancelled: CancellationHandler) -> BSP {
             if let bsp = bspIfSet { return bsp }
-            // Serialize expensive builds without blocking reads of other cached properties.
+            let cancellation = CancellationState()
+            @Sendable func cancelled() -> Bool { cancellation.check(isCancelled) }
+            let parts = Mesh(storage: self).overlappingSolids(isCancelled: cancelled)
+            // Union can build component trees in parallel. Do this outside the parent lock.
+            let boundary = parts.count <= 1 ? polygons : Mesh.union(parts, isCancelled: cancelled).polygons
             return bspLock.withLock {
                 if let bsp = bspIfSet { return bsp }
-                let cancellation = CancellationState()
-                let bsp = BSP(unchecked: polygons, isKnownConvex: initiallyConvex) {
-                    cancellation.check(isCancelled)
-                }
-                if cancellation.check(isCancelled) { return bsp }
+                let bsp = BSP(
+                    unchecked: boundary, isKnownConvex: initiallyConvex,
+                    isComposite: !parts.isEmpty, cancelled
+                )
+                if cancelled() { return bsp }
                 return cached(\.bsp) { bsp }
             }
         }
@@ -841,12 +913,22 @@ private extension Mesh {
         }
 
         var submeshesIfSet: [Mesh]? { cacheLock.withLock { cache.submeshes } }
-        var submeshes: [Mesh] {
-            let submeshes = cached(\.submeshes) {
-                let groups = isKnownConvex ? [] : polygons.groupedBySubmesh()
-                return groups.count <= 1 ? [] : groups.map(Mesh.init)
+        func components(isCancelled: CancellationHandler) -> [Mesh] {
+            if let parts = submeshesIfSet { return parts }
+            if isKnownConvex { return [] }
+            let groups = polygons.groupedSubmeshIndices(isCancelled: isCancelled)
+            guard !groups.isEmpty, !isCancelled() else { return [] }
+            var parts = [Mesh]()
+            if groups.count > 1 {
+                for group in groups {
+                    guard !isCancelled() else { return [] }
+                    parts.append(Mesh(
+                        unchecked: group.map { polygons[$0] }, bounds: nil, bsp: nil,
+                        isConvex: false, isWatertight: nil, isPlanar: nil, submeshes: []
+                    ))
+                }
             }
-            return submeshes.isEmpty ? [Mesh(storage: self)] : submeshes
+            return cached(\.submeshes) { parts }
         }
 
         static func == (lhs: Storage, rhs: Storage) -> Bool {
@@ -867,7 +949,7 @@ private extension Mesh {
             submeshes: [Mesh]?
         ) {
             assert(isWatertight == nil || isWatertight == polygons.areWatertight)
-            assert(!isKnownConvex || polygons.groupedBySubmesh().count <= 1)
+            assert(!isKnownConvex || polygons.groupedSubmeshIndices.count <= 1)
             let submeshes: [Mesh]? = submeshes.map { submeshes -> [Mesh] in
                 guard submeshes.count > 1 else {
                     return []
@@ -921,32 +1003,47 @@ extension [Polygon] {
         }
     }
 
-    /// Group by touching vertices, returning polygon indices in original order.
+    /// Group by touching vertices, preserving the order of both components and polygons.
     var groupedSubmeshIndices: [[Int]] {
-        var submeshes = [[Int]]()
-        var points = [Set<Vector>]()
-        for (index, poly) in enumerated() {
-            let positions = Set(poly.vertices.map(\.position))
-            var lastMatch: Int?
-            for i in points.indices.reversed() where !points[i].isDisjoint(with: positions) {
-                if !submeshes[i].contains(index) {
-                    submeshes[i].append(index)
-                }
-                points[i].formUnion(positions)
-                if let j = lastMatch {
-                    for index in submeshes.remove(at: j) where !submeshes[i].contains(index) {
-                        submeshes[i].append(index)
-                    }
-                    points[i].formUnion(points.remove(at: j))
-                }
-                lastMatch = i
+        groupedSubmeshIndices(isCancelled: { false })
+    }
+
+    func groupedSubmeshIndices(isCancelled: CancellationHandler) -> [[Int]] {
+        var parents = [Int](indices)
+        func root(of index: Int) -> Int {
+            var i = index
+            while parents[i] != i {
+                parents[i] = parents[parents[i]]
+                i = parents[i]
             }
-            if lastMatch == nil {
-                submeshes.append([index])
-                points.append(positions)
+            return i
+        }
+        var owners = [Vector: Int]()
+        for (i, polygon) in enumerated() {
+            if i.isMultiple(of: cancellationCheckInterval), isCancelled() { return [] }
+            var group = i
+            for vertex in polygon.vertices {
+                if let other = owners[vertex.position] {
+                    let j = root(of: other)
+                    parents[Swift.max(group, j)] = Swift.min(group, j)
+                    group = Swift.min(group, j)
+                } else {
+                    owners[vertex.position] = i
+                }
             }
         }
-        return submeshes.map { $0.sorted() }
+        var groups = [[Int]]()
+        var offsets = [Int: Int]()
+        for i in indices {
+            if i.isMultiple(of: cancellationCheckInterval), isCancelled() { return [] }
+            let group = root(of: i)
+            if group == i {
+                offsets[i] = groups.count
+                groups.append([])
+            }
+            groups[offsets[group]!].append(i)
+        }
+        return groups
     }
 }
 

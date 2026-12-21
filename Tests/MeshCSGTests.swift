@@ -319,7 +319,7 @@ final class MeshCSGTests: XCTestCase {
             XCTAssertTrue(mesh.isKnownConvex)
             XCTAssertTrue(mesh.isActuallyConvex)
             XCTAssertTrue(mesh.isWatertight)
-            XCTAssertEqual(mesh.polygons.groupedBySubmesh().count, 1)
+            XCTAssertEqual(mesh.polygons.groupedSubmeshIndices.count, 1)
             XCTAssertGreaterThan(mesh.signedVolume, 0)
         }
         XCTAssertEqual(mesh, .intersection(meshes))
@@ -1472,6 +1472,117 @@ final class MeshCSGTests: XCTestCase {
     }
 
     // MARK: Submeshes
+
+    func testIceCubeWithSolidAndHollowBubbles() {
+        let cube = Mesh.cube(size: 4, material: "ice")
+        let bubble = Mesh.sphere(radius: 1, slices: 12, material: "air")
+        let cutter = Mesh.cube(center: [0, 0, -2], size: 4, material: "cut")
+        for inverted in [false, true] {
+            let sphere = inverted ? bubble.inverted() : bubble
+            let ice = Mesh(submeshes: [sphere, cube])
+            let halfVolume = (cube.signedVolume + sphere.signedVolume) / 2
+            for half in [
+                ice.clipped(to: .xy, fill: "cut"),
+                ice.subtracting(cutter),
+                ice.intersection(cutter),
+                cutter.intersection(ice),
+            ] {
+                XCTAssertEqual(half.signedVolume, halfVolume, accuracy: 1e-7)
+                XCTAssertEqual(half.submeshes.count, inverted ? 1 : 2)
+                XCTAssertTrue(half.polygons.hasClosedManifoldEdges)
+                XCTAssertTrue(half.materials.contains("air"))
+                let cap = half.polygons.filter { $0.material as? String == "cut" && abs($0.plane.normal.z) == 1 }
+                XCTAssertEqual(cap.surfaceArea, inverted ? 13 : 19, accuracy: 1e-7)
+            }
+        }
+    }
+
+    func testIceCubeAsCutter() {
+        let cube = Mesh.cube(size: 4)
+        let bubble = Mesh.sphere(radius: 1, slices: 12)
+        let block = Mesh.cube(size: 6)
+        for inverted in [false, true] {
+            let ice = cube.merge(inverted ? bubble.inverted() : bubble)
+            let volume = cube.signedVolume - (inverted ? bubble.signedVolume : 0)
+            XCTAssertEqual(ice.intersects(.zero), !inverted)
+            XCTAssertTrue(ice.intersects([0, 1.5, 0]))
+            XCTAssertEqual(block.subtracting(ice).signedVolume, block.signedVolume - volume, accuracy: 1e-7)
+            XCTAssertEqual(ice.symmetricDifference(block).signedVolume, block.signedVolume - volume, accuracy: 1e-7)
+            let inside = Mesh.cube(size: 0.25)
+            XCTAssertEqual(
+                ice.union(inside).signedVolume,
+                volume + (inverted ? inside.signedVolume : 0),
+                accuracy: 1e-7
+            )
+            XCTAssertEqual(inside.clipped(to: ice).isEmpty, !inverted)
+        }
+    }
+
+    func testIntersectingNestedSolidsDoesNotDuplicateContainedMesh() {
+        let ice = Mesh.cube(size: 4).merge(.sphere(radius: 1, slices: 12))
+        let small = Mesh.cube(size: 0.25)
+        XCTAssertEqual(ice.intersection(ice), ice)
+        for result in [ice.intersection(small), small.intersection(ice)] {
+            XCTAssertTrue(result.polygons.hasClosedManifoldEdges)
+            XCTAssertEqual(result.signedVolume, small.signedVolume)
+        }
+    }
+
+    func testOverlappingSubmeshesCutOnlyOnce() {
+        let a = Mesh.cube(center: [-0.5, 0, 0], size: 2)
+        let b = Mesh.cube(center: [0.5, 0, 0], size: 2)
+        let block = Mesh.cube(size: 4)
+        for cutter in [a.merge(b), b.merge(a)] {
+            let difference = block.subtracting(cutter)
+            XCTAssertEqual(difference.signedVolume, 64 - 12)
+            XCTAssertTrue(difference.polygons.hasClosedManifoldEdges)
+            XCTAssertTrue(cutter.intersects(.zero))
+            XCTAssertTrue(cutter.intersects([1.25, 0, 0]))
+            XCTAssertTrue(cutter.intersects([-1.25, 0, 0]))
+            XCTAssertFalse(cutter.isKnownConvex)
+        }
+    }
+
+    func testMixedBubblesInTranslatedIceCubes() {
+        let cube = Mesh.cube(size: 4)
+        let bubble = Mesh.sphere(radius: 0.5, slices: 12)
+        let solid = bubble.translated(by: [-1, 0, 0])
+        let cavity = bubble.translated(by: [1, 0, 0]).inverted()
+        let ice = Mesh(cavity.polygons + solid.polygons + cube.polygons)
+        XCTAssertFalse(ice.intersects([1, 0, 0]))
+        XCTAssertTrue(ice.intersects([-1, 0, 0]))
+        XCTAssertTrue(ice.intersects(.zero))
+        let half = ice.clipped(to: .xy, fill: "cut")
+        XCTAssertEqual(half.submeshes.count, 2)
+        XCTAssertTrue(half.polygons.hasClosedManifoldEdges)
+        XCTAssertEqual(half.signedVolume, 32, accuracy: 1e-7)
+        // The right half is removed, leaving the solid bubble and removing the cavity.
+        let cut = ice.subtracting(ice.translated(by: [2, 0, 0]))
+        XCTAssertEqual(cut.signedVolume, 32 + bubble.signedVolume, accuracy: 1e-7)
+        XCTAssertTrue(cut.polygons.hasClosedManifoldEdges)
+    }
+
+    func testClippingAnOpenSurfaceDoesNotSealIt() {
+        let ice = Mesh.cube(size: 4).merge(.sphere(radius: 1, slices: 12))
+        let face = Mesh.fill(.square(size: 0.5), faces: .front)
+        let cut = face.intersection(ice)
+        XCTAssertEqual(cut.polygons, face.polygons)
+        XCTAssertFalse(cut.isWatertight)
+    }
+
+    func testCancelledSubmeshDiscoveryDoesNotPoisonBSP() {
+        let cube = Mesh.cube(size: 4)
+        let mesh = cube.merge(.sphere(radius: 1, slices: 12))
+        nonisolated(unsafe) var checks = 0
+        _ = mesh.bsp {
+            checks += 1
+            return checks == 1
+        }
+        XCTAssertNil(mesh.bspIfSet)
+        XCTAssertEqual(mesh.submeshes.count, 2)
+        XCTAssertEqual(mesh.bsp { false }.boundary.count, cube.polygons.count)
+        XCTAssertFalse(mesh.isKnownConvex)
+    }
 
     func testUnionSubmeshes() {
         let a = Mesh.cube()

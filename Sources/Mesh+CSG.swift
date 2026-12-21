@@ -69,25 +69,26 @@ public extension Mesh {
                 }
             )
         }
+        let (absp, bbsp) = bsps(with: mesh, isCancelled)
         nonisolated(unsafe) var lhs: [Polygon] = [], rhs: [Polygon] = []
         inParallel({
             var aout: [Polygon] = []
-            let ap = BSP(mesh, isCancelled).clip(
-                boundsTest(intersection, polygons, &aout, isCancelled),
+            let ap = bbsp.clip(
+                boundsTest(intersection, absp.boundary, &aout, isCancelled),
                 .greaterThan,
                 isCancelled
             )
             lhs = aout + ap
         }, {
             var bout: [Polygon] = []
-            let bp = BSP(self, isCancelled).clip(
-                boundsTest(intersection, mesh.polygons, &bout, isCancelled),
+            let bp = absp.clip(
+                boundsTest(intersection, bbsp.boundary, &bout, isCancelled),
                 .greaterThanEqual,
                 isCancelled
             )
             rhs = bout + bp
         })
-        return Mesh(
+        let result = Mesh(
             unchecked: lhs + rhs,
             bounds: bounds.union(mesh.bounds),
             bsp: nil, // TODO: Is there a cheap way to calculate this?
@@ -96,6 +97,8 @@ public extension Mesh {
             isPlanar: nil,
             submeshes: nil // TODO: can this be preserved?
         )
+        guard absp.isComposite || bbsp.isComposite else { return result }
+        return result.closingCuts(in: [self, mesh], isCancelled)
     }
 
     /// Efficiently forms a union from multiple meshes.
@@ -155,7 +158,7 @@ public extension Mesh {
             }
             var polygons = [Polygon]()
             for i in meshes.indices {
-                var outside = meshes[i].polygons
+                var outside = bsps[i].boundary
                 for j in meshes.indices where i != j {
                     if isCancelled() {
                         return .empty
@@ -185,7 +188,7 @@ public extension Mesh {
             guard !isCancelled() else {
                 return .empty
             }
-            return Mesh(
+            let result = Mesh(
                 unchecked: polygons,
                 bounds: meshes.dropFirst().reduce(into: meshes[0].bounds) {
                     $0.formUnion($1.bounds)
@@ -196,6 +199,8 @@ public extension Mesh {
                 isPlanar: nil,
                 submeshes: nil
             )
+            guard bsps.contains(where: \.isComposite) else { return result }
+            return result.closingCuts(in: meshes, isCancelled)
         }
         return isCancelled() ? .empty : .merge(unions)
     }
@@ -221,32 +226,9 @@ public extension Mesh {
         guard !intersection.isEmpty else {
             return self
         }
-        nonisolated(unsafe) var lhs: [Polygon] = [], rhs: [Polygon] = []
-        inParallel({
-            var aout: [Polygon] = []
-            let ap = BSP(mesh, isCancelled).clip(
-                boundsTest(intersection, polygons, &aout, isCancelled),
-                .greaterThan,
-                isCancelled
-            )
-            lhs = aout + ap
-        }, {
-            let bp = BSP(self, isCancelled).clip(
-                boundsTest(intersection, mesh.polygons, isCancelled),
-                .lessThan,
-                isCancelled
-            )
-            rhs = bp.inverted()
-        })
-        return Mesh(
-            unchecked: lhs + rhs,
-            bounds: nil, // TODO: is there a way to preserve this efficiently?
-            bsp: nil, // TODO: Is there a cheap way to calculate this?
-            isConvex: false,
-            isWatertight: nil,
-            isPlanar: planarIfSet == true ? true : nil,
-            submeshes: nil // TODO: can this be preserved?
-        )
+        return clippingSolids(with: mesh, isCancelled: isCancelled) { a, b in
+            a.subtractingSolid(b, isCancelled: isCancelled)
+        }
     }
 
     /// Efficiently gets the difference between multiple meshes.
@@ -282,26 +264,21 @@ public extension Mesh {
         guard !intersection.isEmpty else {
             return merge(mesh)
         }
-        nonisolated(unsafe) var absp, bbsp: BSP!
-        inParallel({
-            absp = BSP(self, isCancelled)
-        }, {
-            bbsp = BSP(mesh, isCancelled)
-        })
+        let (absp, bbsp) = bsps(with: mesh, isCancelled)
         nonisolated(unsafe) var lhs: [Polygon] = [], rhs: [Polygon] = []
         inParallel({
             var aout: [Polygon] = []
-            let ap = boundsTest(intersection, polygons, &aout, isCancelled)
+            let ap = boundsTest(intersection, absp.boundary, &aout, isCancelled)
             let (ap1, ap2) = bbsp.split(ap, .greaterThan, .lessThan, isCancelled)
             lhs = aout + ap1 + ap2.inverted()
         }, {
             var bout: [Polygon] = []
-            let bp = boundsTest(intersection, mesh.polygons, &bout, isCancelled)
+            let bp = boundsTest(intersection, bbsp.boundary, &bout, isCancelled)
             let (bp2, bp1) = absp.split(bp, .greaterThan, .lessThan, isCancelled)
             rhs = bout + bp2 + bp1.inverted()
         })
 
-        return Mesh(
+        let result = Mesh(
             unchecked: lhs + rhs,
             bounds: nil, // TODO: is there a way to efficiently preserve this?
             bsp: nil, // TODO: Is there a cheap way to calculate this?
@@ -310,6 +287,8 @@ public extension Mesh {
             isPlanar: nil,
             submeshes: nil // TODO: can this be preserved?
         )
+        guard absp.isComposite || bbsp.isComposite else { return result }
+        return result.closingCuts(in: [self, mesh], isCancelled)
     }
 
     /// Efficiently XORs multiple meshes.
@@ -345,37 +324,9 @@ public extension Mesh {
         guard !intersection.isEmpty else {
             return .empty
         }
-        nonisolated(unsafe) var lhs: [Polygon] = [], rhs: [Polygon] = []
-        inParallel({
-            lhs = BSP(mesh, isCancelled).clip(
-                boundsTest(intersection, self.polygons, isCancelled),
-                .lessThan,
-                isCancelled
-            )
-        }, {
-            rhs = BSP(self, isCancelled).clip(
-                boundsTest(intersection, mesh.polygons, isCancelled),
-                .lessThanEqual,
-                isCancelled
-            )
-        })
-        let isConvex = isKnownConvex && mesh.isKnownConvex
-        // Separate clipping passes can leave shared corners at slightly different positions
-        let polygons = isConvex ? (lhs + rhs).mergingVertices(
-            withPrecision: epsilon,
-            isCancelled: isCancelled
-        ) : lhs + rhs
-        return isCancelled() ? .empty : Mesh(
-            unchecked: polygons,
-            bounds: nil, // TODO: is there a way to efficiently preserve this?
-            bsp: nil, // TODO: Is there a cheap way to calculate this?
-            isConvex: isConvex,
-            isWatertight: nil,
-            isPlanar: planarIfSet.flatMap { lhs in
-                mesh.planarIfSet.map { rhs in lhs || rhs }
-            },
-            submeshes: nil // TODO: can this be preserved?
-        )
+        return clippingSolids(with: mesh, pairwise: true, isCancelled: isCancelled) { a, b in
+            a.intersectingSolid(b, isCancelled: isCancelled)
+        }
     }
 
     /// Efficiently computes the intersection of multiple meshes.
@@ -861,6 +812,12 @@ public extension Mesh {
             return .empty
         case .spanning, .coplanar:
             guard !isCancelled() else { return .empty }
+            if fill != nil {
+                let solids = overlappingSolids(isCancelled: isCancelled)
+                if solids.count > 1 {
+                    return .merge(solids.map { $0.clipped(to: plane, fill: fill, isCancelled: isCancelled) })
+                }
+            }
             // TODO: can we use BSP to improve perf here at all?
             var id = 0
             var coplanar = [Polygon](), front = [Polygon](), back = [Polygon]()
@@ -914,6 +871,7 @@ public extension Mesh {
             let holes = polygons.holeEdges(isCancelled: isCancelled)
             if !holes.isEmpty {
                 polygons = polygons.insertingEdgeVertices(with: holes, isCancelled: isCancelled)
+                    .mergingVertices(withPrecision: epsilon, isCancelled: isCancelled)
             }
             guard !isCancelled() else { return mesh }
             return Mesh(
@@ -1186,6 +1144,119 @@ private func boundsTest(
 }
 
 private extension Mesh {
+    /// A cut needs a separate cap on each independent shell. A cutter, however,
+    /// removes its occupied volume only once, even where two of its shells overlap.
+    func clippingSolids(
+        with mesh: Mesh,
+        pairwise: Bool = false,
+        isCancelled: CancellationHandler,
+        _ operation: (Mesh, Mesh) -> Mesh
+    ) -> Mesh {
+        let lhs = overlappingSolids(isCancelled: isCancelled)
+        let rhs = mesh.overlappingSolids(isCancelled: isCancelled)
+        guard !isCancelled() else { return .empty }
+        if lhs.isEmpty, rhs.isEmpty { return operation(self, mesh) }
+        if pairwise, self == mesh { return self }
+        var results = [Mesh]()
+        var seen = Set<Mesh>()
+        for a in lhs.isEmpty ? [self] : lhs {
+            for b in pairwise && !rhs.isEmpty ? rhs : [mesh] {
+                guard !isCancelled() else { return .empty }
+                let result = operation(a, b)
+                guard !result.isEmpty else { continue }
+                // An operand fully inside two shells can produce the same intersection twice.
+                if pairwise, !seen.insert(result).inserted { continue }
+                results.append(result.closingCuts(in: [a, b], isCancelled))
+            }
+        }
+        return isCancelled() ? .empty : .merge(results)
+    }
+
+    func subtractingSolid(_ mesh: Mesh, isCancelled: CancellationHandler) -> Mesh {
+        let intersection = bounds.intersection(mesh.bounds)
+        guard !intersection.isEmpty else { return self }
+        let (absp, bbsp) = bsps(with: mesh, isCancelled)
+        nonisolated(unsafe) var lhs: [Polygon] = [], rhs: [Polygon] = []
+        inParallel({
+            var aout: [Polygon] = []
+            let ap = bbsp.clip(
+                boundsTest(intersection, polygons, &aout, isCancelled),
+                .greaterThan,
+                isCancelled
+            )
+            lhs = aout + ap
+        }, {
+            let bp = absp.clip(
+                boundsTest(intersection, bbsp.boundary, isCancelled),
+                .lessThan,
+                isCancelled
+            )
+            rhs = bp.inverted()
+        })
+        return Mesh(
+            unchecked: lhs + rhs,
+            bounds: nil, // TODO: is there a way to preserve this efficiently?
+            bsp: nil, // TODO: Is there a cheap way to calculate this?
+            isConvex: false,
+            isWatertight: nil,
+            isPlanar: planarIfSet == true ? true : nil,
+            submeshes: nil // TODO: can this be preserved?
+        )
+    }
+
+    func intersectingSolid(_ mesh: Mesh, isCancelled: CancellationHandler) -> Mesh {
+        let intersection = bounds.intersection(mesh.bounds)
+        guard !intersection.isEmpty else { return .empty }
+        nonisolated(unsafe) var lhs: [Polygon] = [], rhs: [Polygon] = []
+        inParallel({
+            lhs = BSP(mesh, isCancelled).clip(
+                boundsTest(intersection, self.polygons, isCancelled),
+                .lessThan,
+                isCancelled
+            )
+        }, {
+            rhs = BSP(self, isCancelled).clip(
+                boundsTest(intersection, mesh.polygons, isCancelled),
+                .lessThanEqual,
+                isCancelled
+            )
+        })
+        let isConvex = isKnownConvex && mesh.isKnownConvex
+        // Separate clipping passes can leave shared corners at slightly different positions
+        let polygons = isConvex ? (lhs + rhs).mergingVertices(
+            withPrecision: epsilon,
+            isCancelled: isCancelled
+        ) : lhs + rhs
+        return isCancelled() ? .empty : Mesh(
+            unchecked: polygons,
+            bounds: nil, // TODO: is there a way to efficiently preserve this?
+            bsp: nil, // TODO: Is there a cheap way to calculate this?
+            isConvex: isConvex,
+            isWatertight: nil,
+            isPlanar: planarIfSet.flatMap { lhs in
+                mesh.planarIfSet.map { rhs in lhs || rhs }
+            },
+            submeshes: nil // TODO: can this be preserved?
+        )
+    }
+
+    /// Reconcile the two sides of each cut before combining the solids. Repairing
+    /// the merged mesh could weld independent caps together or fill an open input.
+    func closingCuts(in operands: [Mesh], _ isCancelled: CancellationHandler) -> Mesh {
+        guard !isCancelled(), !isWatertight, operands.allSatisfy(\.isWatertight) else { return self }
+        return makeWatertight(isCancelled: isCancelled)
+    }
+
+    func bsps(with mesh: Mesh, _ isCancelled: CancellationHandler) -> (BSP, BSP) {
+        nonisolated(unsafe) var absp, bbsp: BSP!
+        inParallel({
+            absp = BSP(self, isCancelled)
+        }, {
+            bbsp = BSP(mesh, isCancelled)
+        })
+        return (absp, bbsp)
+    }
+
     /// Merge all the meshes into a single mesh using fn
     static func merge(
         _ meshes: some Collection<Mesh>,

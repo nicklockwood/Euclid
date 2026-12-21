@@ -32,6 +32,8 @@
 import Foundation
 
 struct BSP {
+    let boundary: [Polygon]
+    let isComposite: Bool
     private var nodes: [BSPNode]
     private(set) var isConvex: Bool
 }
@@ -51,11 +53,16 @@ extension BSP {
     init(
         unchecked polygons: [Polygon],
         isKnownConvex: Bool,
+        isComposite: Bool,
         _ isCancelled: CancellationHandler
     ) {
+        self.boundary = polygons
+        self.isComposite = isComposite
         self.nodes = [BSPNode]()
         self.isConvex = isKnownConvex
         initialize(polygons, isCancelled)
+        // A convex exterior says nothing about the original internal faces
+        if isComposite { self.isConvex = false }
     }
 
     func clip(
