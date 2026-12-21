@@ -28,6 +28,14 @@ final class RealityKitTests: XCTestCase {
         return availableDevice
     }
 
+    func testMixedRealityKitMaterials() throws {
+        let triangle = try XCTUnwrap(Polygon([Vector(0, 0), [1, 0], [0, 1]], material: "A"))
+        let quad = try XCTUnwrap(Polygon([Vector(2, 0), [3, 0], [3, 1], [2, 1]], material: "B"))
+        let mesh = Mesh([triangle, quad])
+        let restored = Mesh(MeshDescriptor(quads: mesh), materials: mesh.materials)
+        XCTAssertEqual(restored.polygons.map(\.material), mesh.polygons.map(\.material))
+    }
+
     @MainActor
     func testUniformVertexColorsTintBuiltInMaterials() throws {
         try XCTSkipIf(MTLCreateSystemDefaultDevice() == nil, "RealityKit requires a Metal device")

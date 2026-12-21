@@ -932,13 +932,9 @@ public extension Mesh {
         case let .trianglesAndQuads(triangles, quads):
             .init(
                 meshDescriptor: meshDescriptor,
-                indices: triangles,
-                counts: [UInt8](repeating: 3, count: triangles.count / 3),
-                materials: materials
-            ) + .init(
-                meshDescriptor: meshDescriptor,
-                indices: quads,
-                counts: [UInt8](repeating: 4, count: quads.count / 4),
+                indices: triangles + quads,
+                counts: [UInt8](repeating: 3, count: triangles.count / 3) +
+                    [UInt8](repeating: 4, count: quads.count / 4),
                 materials: materials
             )
         case let .polygons(counts, indices):
