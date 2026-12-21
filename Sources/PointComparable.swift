@@ -209,20 +209,22 @@ extension Mesh: PointComparable {
         guard isKnownConvex else {
             return bsp(isCancelled: isCancelled).intersects(point, isCancelled: isCancelled)
         }
+        var coplanar = false
         for (index, polygon) in polygons.enumerated() {
             if index.isMultiple(of: cancellationCheckInterval), isCancelled() {
                 return false
             }
             switch point.compare(with: polygon.plane) {
             case .coplanar, .spanning:
-                return polygon.intersects(point)
+                if polygon.intersects(point) { return true }
+                coplanar = true
             case .front:
                 return false
             case .back:
                 break
             }
         }
-        return true
+        return !coplanar
     }
 }
 

@@ -112,6 +112,16 @@ final class MeshTests: XCTestCase {
 
     // MARK: PointComparable
 
+    func testTriangulatedFaceContainsPoint() {
+        let cube = Mesh.cube(size: 2)
+        let point = Vector(1, 0.8, 0)
+        XCTAssertTrue(cube.intersects(point))
+        XCTAssertTrue(cube.triangulate().intersects(point))
+        let rebuilt = Mesh(cube.triangulate().polygons)
+        XCTAssertTrue(rebuilt.intersects(point))
+        XCTAssertTrue(rebuilt.intersects(point))
+    }
+
     func testNearestPointOnConvexMesh() {
         let cube = Mesh.cube()
         XCTAssertEqual(cube.nearestPoint(to: .zero), .zero)
